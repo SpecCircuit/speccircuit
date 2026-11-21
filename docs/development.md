@@ -34,6 +34,10 @@ exercises resume, adjust, and abort.
 | `apps/api` | FastAPI app, CLIs, composition root |
 | `apps/web` | React UI |
 | `tests` | Python tests; `tests/support` holds fakes that implement the same ports as adapters |
+| `containers/verification` | Containerfile, image lock, and build/pin/SBOM/rollback process for the sandbox image |
+| `evaluation` | review-quality evaluation cases and scoring (`speccircuit-eval`) |
+| `knowledge` | local markdown knowledge root; generated notes are not automatically committed |
+| `docs` | operator and developer documentation |
 
 `tests/test_architecture_dependencies.py` enforces the dependency direction described in
 [Architecture](architecture.md#packages).
@@ -50,6 +54,7 @@ uv run pytest --strict-config --strict-markers
 pnpm --dir apps/web lint        # TypeScript type check
 pnpm --dir apps/web test
 pnpm --dir apps/web build
+pnpm --dir apps/web audit --audit-level=high
 pnpm --dir apps/web e2e         # Playwright; run `pnpm --dir apps/web exec playwright install chromium` once
 ```
 
@@ -57,6 +62,49 @@ pnpm --dir apps/web e2e         # Playwright; run `pnpm --dir apps/web exec play
 marked `podman` need rootless Podman and a pinned image and are skipped without them;
 `live_provider` tests call real providers and run only when selected explicitly. CI
 enforces `ruff check`, not `ruff format`, so format only the lines you change.
+
+CI additionally generates a CycloneDX SBOM with Syft and fails on Trivy
+HIGH/CRITICAL dependency or configuration findings. See
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+The headline replay/invariant acceptance test can be run alone:
+
+```bash
+uv run pytest tests/test_transparency.py tests/test_api.py -v
+```
+
+Verification test groups (contracts/kernel, storage/formats, workflow/API, headless
+acceptance):
+
+```bash
+uv run pytest tests/test_verification_contract.py tests/test_verification_policy.py \
+  tests/test_verification_drakon.py tests/test_verification_store.py \
+  tests/test_evidence_adapters.py tests/test_revision_artifact.py \
+  tests/test_pr_step_6.py tests/test_api_verification.py -v
+```
+
+The rootless sandbox gate (`tests/test_podman_executor.py`, `tests/test_sandbox_adversarial.py`)
+skips on hosts without rootless Podman and a pinned image; the mandatory CI `sandbox` job
+runs it with `VERIFICATION_REQUIRE_PODMAN=1`, where a skip is a failure. A skip is never
+sandbox evidence.
+
+### Real-provider acceptance
+
+For an approved real-provider success-path check, use the opt-in command; it refuses
+CI, requires explicit confirmation, disables the response cache, uses disposable
+SQLite/knowledge state, integrity-checks events, and verifies selected-VCS reads,
+Foundry/model usage, knowledge hash, terminal status, and cost reconciliation:
+
+```bash
+uv run speccircuit-accept-real-providers \
+  --confirm-live-providers \
+  --pr-url 'https://<approved-bitbucket>/projects/<P>/repos/<R>/pull-requests/<id>'
+```
+
+Use `--require-priced-cost` when zero/unavailable pricing must fail acceptance. The
+approved PR must change at least one `.js`, `.jsx`, `.py`, `.ts`, `.tsx` file so source
+fetching is exercised. Credentials come only from the environment/approved Azure CLI profile;
+never put them on the command line. Cleanup is not guaranteed secure erasure.
 
 ## Working against a local mildford-ui
 

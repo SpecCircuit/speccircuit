@@ -87,7 +87,7 @@ exercises the full slice with no credentials and no network calls.
 | Persistent history, promotion, reconciliation, publication | [Architecture: persistent program](docs/architecture.md#persistent-program) |
 | Inspecting the database | [Troubleshooting: inspecting the database](docs/troubleshooting.md#inspecting-the-database) |
 | Verification refuses to start, checks denied, gates inconclusive | [Troubleshooting: verification](docs/troubleshooting.md#verification) and [`containers/verification/README.md`](containers/verification/README.md) |
-| Configuration reference | `.env.example` and [`README.md`](README.md) |
+| Configuration reference | `.env.example` and [Configuring providers and reviews](docs/configuration.md) |
 | Data/security boundary | [Security and data handling](docs/security.md) |
 | **Suspected vulnerability** | **[`SECURITY.md`](SECURITY.md) — never a public issue** |
 

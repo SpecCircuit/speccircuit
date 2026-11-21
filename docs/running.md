@@ -43,6 +43,41 @@ Open <http://localhost:5173> and submit
 and the model with deterministic fixtures and makes no network calls. Make it work before
 configuring real providers.
 
+The run should complete all seven displayed steps, stream its event timeline,
+show one deterministic finding, and report token cost. In demo mode Verification
+completes with explicit non-pass evidence (`policy_denied`: the demo repository
+is on no approved profile, and no sandbox executes), visible at
+`/api/runs/<run-id>/verification`. Submitting the same pull request again returns the
+earlier run while the pull request's head is still the one it reviewed; after a push it
+starts a new run, with the local response cache on. `Force re-analyze` creates a fresh run
+of the same head and bypasses the local LLM-response cache; provider-side prompt caching
+remains enabled where supported.
+
+Health endpoints: <http://localhost:8000/health> and
+<http://localhost:5173/api/health>. The web app's UI library,
+[`@mildford/ui`](https://www.npmjs.com/package/@mildford/ui), comes from npm; skip the
+`pnpm` lines if you only need the API and CLIs. Re-run both install commands after
+switching commits. To stop, press Ctrl+C in both terminals.
+
+### Exercise human attention
+
+Restart the API with a zero blast-radius threshold and an isolated demo database:
+
+```bash
+SPECCIRCUIT_DATABASE_URL=sqlite:///./speccircuit-attention-demo.db \
+uv run speccircuit-db upgrade --backup-dir ./.speccircuit/db-backups
+
+SPECCIRCUIT_DEMO_MODE=true \
+SPECCIRCUIT_ALLOWED_PR_HOSTS='["demo.local"]' \
+SPECCIRCUIT_DATABASE_URL=sqlite:///./speccircuit-attention-demo.db \
+SPECCIRCUIT_MAX_BLAST_RADIUS=0 \
+uv run uvicorn speccircuit_api.main:app --reload
+```
+
+Submit the demo URL, open **Attention**, then test Resume, Resume with adjustment,
+or Abort. Each path needs a fresh forced run because the first decision resolves that
+run's attention request; every accepted decision is persisted as an event.
+
 ## Real providers
 
 1. In `.env`, fill the Foundry values (`SPECCIRCUIT_AZURE_FOUNDRY_BASE_URL`, the auth mode
@@ -60,6 +95,9 @@ configuring real providers.
 
    `review_ready`, `local_review_ready`, and `verification.sandbox_ready` each come with
    the reason when they are `false`.
+
+Provider URLs, PR-host admission, model routing, and Foundry authentication modes are
+detailed in [Configuring providers and reviews](configuration.md).
 
 ## Sandboxed verification
 

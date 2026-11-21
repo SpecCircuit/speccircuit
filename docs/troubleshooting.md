@@ -32,6 +32,17 @@ without pasting secrets anywhere:
 - in `azure_cli` mode the backend runs with the `AZURE_CONFIG_DIR` and account you logged in
   with.
 
+Two common causes:
+
+- **Every PR submission is refused**: the PR host is not admitted. Set
+  `SPECCIRCUIT_ALLOWED_PR_HOSTS`, or set the selected provider's token so its host is
+  derived. `/api/health` shows the effective hosts under `pr_host_allowlist`.
+- **A real PR fails within a second at step 1 with a bare `ValueError` and zero cost**:
+  the API is still in demo mode, whose fixture VCS knows only the demo URL. This happens
+  when it was started with `SPECCIRCUIT_DEMO_MODE=true` on the command line, because that
+  overrides `.env` and survives `--reload`. Confirm with `"demo_mode": true` in
+  `/api/health`, restart from a shell without the variable, then retry the run.
+
 `uv run speccircuit-accept-real-providers --confirm-live-providers --pr-url '<url>'` runs one
 full review against a test pull request in throwaway state and prints sanitized results.
 It refuses to run in CI and in demo mode.
@@ -62,6 +73,9 @@ Run one API worker: duplicate detection and background work are in-process.
 | 9 Complete | in `blocking` mode, an unmet protected requirement on an allowlisted repository |
 
 Failures expose an exception type and status, not raw provider responses.
+
+If the review step fails with `forced final LLM response was not valid review JSON`, raise
+`SPECCIRCUIT_MAX_TOKENS`, since reasoning and the answer share that limit.
 
 ## Verification
 

@@ -152,7 +152,8 @@ If you are running this software, see:
 
 - [`docs/security.md`](docs/security.md#credentials) — least-privilege
   VCS/Foundry/CI credentials and Azure CLI profile isolation.
-- `README.md` — install and provider configuration examples.
+- `README.md` — install and first run;
+  [`docs/configuration.md`](docs/configuration.md) — provider configuration examples.
 - `.env.example` — configuration surface. Never commit a populated `.env`; it is
   gitignored, along with `*.db` and `knowledge/review-context/`.
 - Use least-privilege, read-only credentials for Bitbucket and a dedicated
