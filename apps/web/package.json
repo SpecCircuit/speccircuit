@@ -1,0 +1,33 @@
+{
+  "name": "speccircuit-web",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit",
+    "test": "vite build --ssr tests/behavior-review.jsx --outDir .test-dist && node .test-dist/behavior-review.js && vite build --ssr tests/program-editor.jsx --outDir .test-dist-program && node .test-dist-program/program-editor.js",
+    "e2e": "playwright test",
+    "mildford:link": "node scripts/mildford-ui.mjs link",
+    "mildford:unlink": "node scripts/mildford-ui.mjs unlink",
+    "mildford:check": "node scripts/mildford-ui.mjs check"
+  },
+  "dependencies": {
+    "@mildford/ui": "0.0.1",
+    "@tanstack/react-query": "5.62.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@vitejs/plugin-react": "4.3.4",
+    "typescript": "5.7.2",
+    "vite": "6.4.4"
+  },
+  "packageManager": "pnpm@10.0.0+sha512.b8fef5494bd3fe4cbd4edabd0745df2ee5be3e4b0b8b08fa643aa3e4c6702ccc0f00d68fa8a8c9858a735a0032485a44990ed2810526c875e416f001b17df12b"
+}

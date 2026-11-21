@@ -1,0 +1,622 @@
+{
+  "cancel": {
+    "already_requested": [],
+    "cancelled": [],
+    "runId": "82eced42-e2ff-4919-b846-b5ae983027bf"
+  },
+  "health": {
+    "config": {
+      "llm_model": "claude-opus-4-8",
+      "llm_model_review": "claude-opus-4-8",
+      "max_behavior_candidates": 8,
+      "max_behavior_prompt_chars": 120000,
+      "max_blast_radius": 1000,
+      "max_dependency_depth": 5,
+      "max_gate_retries": 3,
+      "max_source_files": 10,
+      "max_turns": 4,
+      "min_evidence_calls": 0,
+      "priced_models": [],
+      "temperature": 0.0,
+      "tool_call_budget": 4
+    },
+    "demo_mode": true,
+    "local_review_ready": false,
+    "local_unavailability_reason": "Local review service unavailable: missing local repository root allowlist.",
+    "packages": {
+      "adapters": "0.0.1",
+      "core": "0.0.1",
+      "pr_review": "0.0.1"
+    },
+    "review_ready": true,
+    "status": "ok",
+    "unavailability_reason": null,
+    "verification": {
+      "authority": "evidence_only",
+      "blocking_repositories": [],
+      "graphical_drakon_enabled": true,
+      "image_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "mode": "shadow",
+      "policy": {
+        "digest": "56a7f994434a396805a51c78e2d974abc709b1172d5ba16fcc62b6ffa9665067",
+        "id": "pilot.python",
+        "version": 1
+      },
+      "profile": {
+        "digest": "1ff90d2d347dd515bda47776e88d7d5408d0e5958f02dee4a138b0ce44fe1963",
+        "id": "pilot.python",
+        "version": 1
+      },
+      "sandbox_ready": true,
+      "unavailability_reason": null
+    }
+  },
+  "stream": {
+    "artifact": {
+      "classification": "command_stdout",
+      "digest": "af0aaeff2b30e388f131cf7277a4f08132755b10bc7dd71f5f3954af92c752e3",
+      "mediaType": "text/plain",
+      "sizeBytes": 5027
+    },
+    "content": "<script>alert('x')</script>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "evidenceId": "evd_c4076cd2ba5bb47f1828f4a1",
+    "state": "available",
+    "stream": "stdout",
+    "truncated": true,
+    "viewBytes": 1024
+  },
+  "text": {
+    "authority": "evidence_only",
+    "decisionDigest": "53a9e6d0012d2253460c1b3d12cc29b1d06848dfaf9da659a73c79edf7e58b07",
+    "runId": "82eced42-e2ff-4919-b846-b5ae983027bf",
+    "state": "available",
+    "textProjections": [
+      {
+        "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "behaviorRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e",
+        "content": "DRAKON verification\nformat=drakon_verification_text_v1\nbehavior_id=behavior_1efb34a0d12ec63bbbeb9db9\nrevision=f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e\nrequest_id=\"vreq_27871a550738df9686ade30b\"\nauthority=evidence_only\ntree:\n  [ ] DRAKON behavior behavior_1efb34a0d12ec63bbbeb9db9\n  format=drakon_text_v1\n  revision=f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e\n  title=\"Calculate total\"\n  description=\"Return the total exposed by the service.\"\n  abstraction_level=null\n  assumptions=[]\n  unresolved_questions=[]\n  body:\n    [ ] action step_d0897db47ff542f603af8bd3 title=\"Return the value increased by one\"\n      verification: states=[\"claim:inconclusive\"]\n        claim claim_90ab44591c610efc97698b93 kind=defect status=inconclusive assessment=asm_679b0acbda17cb3aa41878e2\nbehavior:\n  <none>\ngeneral:\n  verification: states=[\"check:incomplete\",\"check:passed\",\"evidence:missing\"]\n    check chk_94c31302eb8207906247ad78 template=python.pytest kind=regression status=incomplete flags=[\"missing\"] evidence=evd_c4076cd2ba5bb47f1828f4a1\n    check chk_a4243635867f32d386aed879 template=python.compileall kind=static status=passed evidence=evd_e609d11499134198cba90515\nevidence:\n  {\"checkId\":\"chk_94c31302eb8207906247ad78\",\"checkKind\":\"regression\",\"digest\":\"426d1b5e2e52c49a76203df9160bb7e74eb607a72ccc7b1b10f3f59c994a3aa9\",\"evidenceId\":\"evd_c4076cd2ba5bb47f1828f4a1\",\"missing\":true,\"status\":\"incomplete\",\"templateId\":\"python.pytest\",\"truncated\":false}\n  {\"checkId\":\"chk_a4243635867f32d386aed879\",\"checkKind\":\"static\",\"digest\":\"612d65e9f6932bfbdf58dd6516d24dd340d746ff1ce19d0f7dd92105f5d1c00d\",\"evidenceId\":\"evd_e609d11499134198cba90515\",\"missing\":false,\"status\":\"passed\",\"templateId\":\"python.compileall\",\"truncated\":false}\nassessments:\n  {\"assessmentId\":\"asm_679b0acbda17cb3aa41878e2\",\"claimId\":\"claim_90ab44591c610efc97698b93\",\"claimKind\":\"defect\",\"digest\":\"a048c7ec5a9ea90eef34cc5b0e22fe1e52d5e24b87d9db67e8aeb036a2671310\",\"status\":\"inconclusive\"}\ngates:\n  {\"decisionId\":\"gate_3def734b8459b7abe6905791\",\"digest\":\"c778f86ff590cc4465092fb3edef9a7b19d1cad8d30b7800424ad02dc27fa76e\",\"scopeKey\":\"protected_requirement:req.python-suite\",\"status\":\"inconclusive\"}\n  {\"decisionId\":\"gate_fa6cf607d8eb822d2b4f30df\",\"digest\":\"66d8d51ecb9f7011499b05eb6aa501b2205c413a2ea16a6408565530e9a64228\",\"scopeKey\":\"publication\",\"status\":\"inconclusive\"}\nhuman_decision:\n  <none>\nsummary={\"checkStatuses\":[[\"incomplete\",1],[\"passed\",1]],\"claimStatuses\":[[\"inconclusive\",1]],\"gateStatuses\":[[\"inconclusive\",2]],\"generalRecords\":2,\"groundedTargets\":1,\"missingEvidence\":1,\"truncatedEvidence\":0}\n",
+        "format": "drakon_verification_text_v1",
+        "itemId": "impact_e59598252e34f3ca5304683d",
+        "requestId": "vreq_27871a550738df9686ade30b"
+      }
+    ]
+  },
+  "verification": {
+    "authority": "evidence_only",
+    "decisionDigest": "53a9e6d0012d2253460c1b3d12cc29b1d06848dfaf9da659a73c79edf7e58b07",
+    "gateEffect": "shadow",
+    "graphicalDrakonEnabled": true,
+    "humanDecision": null,
+    "mode": "shadow",
+    "overlays": [
+      {
+        "authority": "evidence_only",
+        "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "behaviorRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e",
+        "format": "verification_overlay_v1",
+        "gates": [
+          {
+            "decisionId": "gate_3def734b8459b7abe6905791",
+            "digest": "c778f86ff590cc4465092fb3edef9a7b19d1cad8d30b7800424ad02dc27fa76e",
+            "scopeKey": "protected_requirement:req.python-suite",
+            "status": "inconclusive"
+          },
+          {
+            "decisionId": "gate_fa6cf607d8eb822d2b4f30df",
+            "digest": "66d8d51ecb9f7011499b05eb6aa501b2205c413a2ea16a6408565530e9a64228",
+            "scopeKey": "publication",
+            "status": "inconclusive"
+          }
+        ],
+        "humanDecision": null,
+        "itemId": "impact_e59598252e34f3ca5304683d",
+        "markers": [
+          {
+            "assessments": [],
+            "evidence": [
+              {
+                "checkId": "chk_94c31302eb8207906247ad78",
+                "checkKind": "regression",
+                "digest": "426d1b5e2e52c49a76203df9160bb7e74eb607a72ccc7b1b10f3f59c994a3aa9",
+                "evidenceId": "evd_c4076cd2ba5bb47f1828f4a1",
+                "missing": true,
+                "status": "incomplete",
+                "templateId": "python.pytest",
+                "truncated": false
+              },
+              {
+                "checkId": "chk_a4243635867f32d386aed879",
+                "checkKind": "static",
+                "digest": "612d65e9f6932bfbdf58dd6516d24dd340d746ff1ce19d0f7dd92105f5d1c00d",
+                "evidenceId": "evd_e609d11499134198cba90515",
+                "missing": false,
+                "status": "passed",
+                "templateId": "python.compileall",
+                "truncated": false
+              }
+            ],
+            "target": {
+              "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+              "behaviorRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e",
+              "branch": null,
+              "kind": "general",
+              "stepId": null
+            }
+          },
+          {
+            "assessments": [
+              {
+                "assessmentId": "asm_679b0acbda17cb3aa41878e2",
+                "claimId": "claim_90ab44591c610efc97698b93",
+                "claimKind": "defect",
+                "digest": "a048c7ec5a9ea90eef34cc5b0e22fe1e52d5e24b87d9db67e8aeb036a2671310",
+                "status": "inconclusive"
+              }
+            ],
+            "evidence": [],
+            "target": {
+              "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+              "behaviorRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e",
+              "branch": null,
+              "kind": "step",
+              "stepId": "step_d0897db47ff542f603af8bd3"
+            }
+          }
+        ],
+        "requestId": "vreq_27871a550738df9686ade30b",
+        "summary": {
+          "checkStatuses": [
+            [
+              "incomplete",
+              1
+            ],
+            [
+              "passed",
+              1
+            ]
+          ],
+          "claimStatuses": [
+            [
+              "inconclusive",
+              1
+            ]
+          ],
+          "gateStatuses": [
+            [
+              "inconclusive",
+              2
+            ]
+          ],
+          "generalRecords": 2,
+          "groundedTargets": 1,
+          "missingEvidence": 1,
+          "truncatedEvidence": 0
+        }
+      }
+    ],
+    "provenance": [
+      {
+        "assessmentIds": [],
+        "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+        "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "commands": [
+          {
+            "commandId": "update-total-return-value",
+            "commandType": "update_step",
+            "evidence": [
+              {
+                "endLine": 4,
+                "note": null,
+                "repoRelativePath": "src/service.ts",
+                "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "role": "implementation",
+                "startLine": 4,
+                "symbol": null
+              }
+            ],
+            "reason": null,
+            "target": {
+              "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+              "behaviorRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e",
+              "branch": null,
+              "kind": "step",
+              "stepId": "step_d0897db47ff542f603af8bd3"
+            }
+          }
+        ],
+        "comparability": "exact",
+        "comparisonContentSha": "8c3ae5f03625e6332b54b6cbdd9faaaf51d45780bae840e00bd32b8c78f3ab02",
+        "comparisonId": "comparison_f6cecaa741e5855d437a6e1c",
+        "digest": "682af79035b55b57938f57b98131fd51764b95a2a40259fb26f1ac2ee9d1b404",
+        "evidenceIds": [],
+        "gateDecisionIds": [],
+        "itemId": "impact_e59598252e34f3ca5304683d",
+        "replacementUsed": false,
+        "requestId": null,
+        "schemaVersion": 1,
+        "targetRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e"
+      }
+    ],
+    "requests": [
+      {
+        "assessments": [
+          {
+            "assessmentId": "asm_679b0acbda17cb3aa41878e2",
+            "attemptId": "att_41f94d7474f94314230b1d6e",
+            "authority": "evidence_only",
+            "citation": {
+              "comparisonContentSha": "8c3ae5f03625e6332b54b6cbdd9faaaf51d45780bae840e00bd32b8c78f3ab02",
+              "comparisonId": "comparison_f6cecaa741e5855d437a6e1c",
+              "endLine": 4,
+              "file": "src/service.ts",
+              "origin": "review_finding",
+              "originId": "finding-0",
+              "reviewResultSha": "e0a1c4f441706a9de463e5355e195877b73d51db7becea515cbc37626a0ca6a7",
+              "startLine": 4
+            },
+            "claimId": "claim_90ab44591c610efc97698b93",
+            "claimKind": "defect",
+            "digest": "a048c7ec5a9ea90eef34cc5b0e22fe1e52d5e24b87d9db67e8aeb036a2671310",
+            "evidence": [],
+            "policyDigest": "56a7f994434a396805a51c78e2d974abc709b1172d5ba16fcc62b6ffa9665067",
+            "rationaleCodes": [
+              "claim_inconclusive_no_evidence"
+            ],
+            "recordedAt": "2026-09-09T02:26:40.320353Z",
+            "requestDigest": "d45ed7586a830252b69f4b7a28c9b7a6c6f86f6e0c8d38cdad489ab57b25f175",
+            "requestId": "vreq_27871a550738df9686ade30b",
+            "schemaVersion": 1,
+            "severity": "high",
+            "status": "inconclusive",
+            "target": {
+              "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+              "behaviorRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e",
+              "branch": null,
+              "kind": "step",
+              "stepId": "step_d0897db47ff542f603af8bd3"
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "attemptId": "att_41f94d7474f94314230b1d6e",
+            "attemptNumber": 1,
+            "cancellationRequested": false,
+            "createdAt": "2026-09-09T02:26:40.316024+00:00",
+            "environment": {
+              "adapter": "podman-rootless",
+              "digest": "2958f6c7eeeda62a7d55420813bdd6b73968907eec2587bc80f63ac2daadb186",
+              "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+              "networkMode": "none",
+              "platform": "linux-amd64",
+              "toolchainVersion": "speccircuit-verification-image unpinned placeholder; VK6 records the built digest"
+            },
+            "failureCode": null,
+            "isTerminal": true,
+            "planDigest": "0c6e31e50979e49b807316a8f46d8e22182a5a7e998a629109a38536f313be6e",
+            "requestId": "vreq_27871a550738df9686ade30b",
+            "runSpecDigest": "add5ed21afcaabd606d43d46644be975ca3e57014c8189b68c5b9e2019aa946f",
+            "status": "completed",
+            "updatedAt": "2026-09-09T02:26:40.330222+00:00"
+          }
+        ],
+        "claims": [
+          {
+            "citation": {
+              "comparisonContentSha": "8c3ae5f03625e6332b54b6cbdd9faaaf51d45780bae840e00bd32b8c78f3ab02",
+              "comparisonId": "comparison_f6cecaa741e5855d437a6e1c",
+              "endLine": 4,
+              "file": "src/service.ts",
+              "origin": "review_finding",
+              "originId": "finding-0",
+              "reviewResultSha": "e0a1c4f441706a9de463e5355e195877b73d51db7becea515cbc37626a0ca6a7",
+              "startLine": 4
+            },
+            "claimId": "claim_90ab44591c610efc97698b93",
+            "kind": "defect",
+            "proposedChecks": [],
+            "severity": "high",
+            "statement": "The shared helper increments the value, changing the prior total.",
+            "target": {
+              "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+              "behaviorRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e",
+              "branch": null,
+              "kind": "step",
+              "stepId": "step_d0897db47ff542f603af8bd3"
+            }
+          }
+        ],
+        "comparisonContentSha": "8c3ae5f03625e6332b54b6cbdd9faaaf51d45780bae840e00bd32b8c78f3ab02",
+        "comparisonId": "comparison_f6cecaa741e5855d437a6e1c",
+        "deadline": "2026-09-09T02:56:40.308128Z",
+        "decisions": [
+          {
+            "assessmentIds": [],
+            "attemptId": "att_41f94d7474f94314230b1d6e",
+            "authority": "protected_machine_gate",
+            "decisionId": "gate_3def734b8459b7abe6905791",
+            "dependentDecisionIds": [],
+            "digest": "c778f86ff590cc4465092fb3edef9a7b19d1cad8d30b7800424ad02dc27fa76e",
+            "evidenceIds": [
+              "evd_c4076cd2ba5bb47f1828f4a1"
+            ],
+            "policyDigest": "56a7f994434a396805a51c78e2d974abc709b1172d5ba16fcc62b6ffa9665067",
+            "policyId": "pilot.python",
+            "policyVersion": 1,
+            "profileDigest": "1ff90d2d347dd515bda47776e88d7d5408d0e5958f02dee4a138b0ce44fe1963",
+            "rationaleCodes": [
+              "check_required_by_requirement",
+              "gate_requirement_inconclusive",
+              "report_missing",
+              "check_incomplete"
+            ],
+            "recordedAt": "2026-09-09T02:26:40.320353Z",
+            "requestDigest": "d45ed7586a830252b69f4b7a28c9b7a6c6f86f6e0c8d38cdad489ab57b25f175",
+            "requestId": "vreq_27871a550738df9686ade30b",
+            "schemaVersion": 1,
+            "scope": {
+              "kind": "protected_requirement",
+              "requirementId": "req.python-suite"
+            },
+            "status": "inconclusive"
+          },
+          {
+            "assessmentIds": [],
+            "attemptId": "att_41f94d7474f94314230b1d6e",
+            "authority": "protected_machine_gate",
+            "decisionId": "gate_fa6cf607d8eb822d2b4f30df",
+            "dependentDecisionIds": [
+              "gate_3def734b8459b7abe6905791"
+            ],
+            "digest": "66d8d51ecb9f7011499b05eb6aa501b2205c413a2ea16a6408565530e9a64228",
+            "evidenceIds": [
+              "evd_c4076cd2ba5bb47f1828f4a1"
+            ],
+            "policyDigest": "56a7f994434a396805a51c78e2d974abc709b1172d5ba16fcc62b6ffa9665067",
+            "policyId": "pilot.python",
+            "policyVersion": 1,
+            "profileDigest": "1ff90d2d347dd515bda47776e88d7d5408d0e5958f02dee4a138b0ce44fe1963",
+            "rationaleCodes": [
+              "gate_publication_requirement_not_satisfied"
+            ],
+            "recordedAt": "2026-09-09T02:26:40.320353Z",
+            "requestDigest": "d45ed7586a830252b69f4b7a28c9b7a6c6f86f6e0c8d38cdad489ab57b25f175",
+            "requestId": "vreq_27871a550738df9686ade30b",
+            "schemaVersion": 1,
+            "scope": {
+              "kind": "publication",
+              "requirementId": null
+            },
+            "status": "inconclusive"
+          }
+        ],
+        "environment": {
+          "adapter": "podman-rootless",
+          "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "networkMode": "none",
+          "platform": "linux-amd64",
+          "toolchainVersion": "speccircuit-verification-image unpinned placeholder; VK6 records the built digest"
+        },
+        "evidence": [
+          {
+            "attemptId": "att_41f94d7474f94314230b1d6e",
+            "attemptNumber": 1,
+            "checkId": "chk_94c31302eb8207906247ad78",
+            "checkKind": "regression",
+            "claimIds": [],
+            "digest": "426d1b5e2e52c49a76203df9160bb7e74eb607a72ccc7b1b10f3f59c994a3aa9",
+            "environment": {
+              "adapter": "podman-rootless",
+              "digest": "2958f6c7eeeda62a7d55420813bdd6b73968907eec2587bc80f63ac2daadb186",
+              "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+              "networkMode": "none",
+              "platform": "linux-amd64",
+              "toolchainVersion": "speccircuit-verification-image unpinned placeholder; VK6 records the built digest"
+            },
+            "evidenceId": "evd_c4076cd2ba5bb47f1828f4a1",
+            "evidenceKind": "junit_xml",
+            "missing": true,
+            "policyDigest": "56a7f994434a396805a51c78e2d974abc709b1172d5ba16fcc62b6ffa9665067",
+            "process": {
+              "durationMs": 3,
+              "exitCode": 0,
+              "limitExceeded": null,
+              "signal": null,
+              "status": "exited"
+            },
+            "profileDigest": "1ff90d2d347dd515bda47776e88d7d5408d0e5958f02dee4a138b0ce44fe1963",
+            "rationaleCodes": [
+              "report_missing",
+              "check_incomplete"
+            ],
+            "recordedAt": "2026-09-09T02:26:40.320353Z",
+            "reports": [
+              {
+                "artifact": null,
+                "errors": 0,
+                "failureNames": [],
+                "failureNamesTruncated": false,
+                "failures": 0,
+                "kind": "junit_xml",
+                "parseErrorCode": null,
+                "parseStatus": "not_parsed",
+                "path": ".speccircuit-verification/junit-pytest.xml",
+                "skipped": 0,
+                "state": "missing",
+                "tests": 0
+              }
+            ],
+            "requestDigest": "d45ed7586a830252b69f4b7a28c9b7a6c6f86f6e0c8d38cdad489ab57b25f175",
+            "requestId": "vreq_27871a550738df9686ade30b",
+            "requirementIds": [
+              "req.python-suite"
+            ],
+            "schemaVersion": 1,
+            "source": {
+              "baseSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "repository": "DEMO/sample",
+              "revisionArtifact": {
+                "classification": "revision_archive",
+                "digest": "ef2cf0b9a7c1fbc7951845cfe26f0e4781e71a795ede06bdb1118edc85c5dc84",
+                "mediaType": "application/x-tar",
+                "sizeBytes": 10240
+              }
+            },
+            "status": "incomplete",
+            "stderr": null,
+            "stderrTruncated": false,
+            "stdout": {
+              "classification": "command_stdout",
+              "digest": "af0aaeff2b30e388f131cf7277a4f08132755b10bc7dd71f5f3954af92c752e3",
+              "mediaType": "text/plain",
+              "sizeBytes": 5027
+            },
+            "stdoutTruncated": false,
+            "target": null,
+            "templateId": "python.pytest",
+            "templateVersion": 1,
+            "truncated": false
+          },
+          {
+            "attemptId": "att_41f94d7474f94314230b1d6e",
+            "attemptNumber": 1,
+            "checkId": "chk_a4243635867f32d386aed879",
+            "checkKind": "static",
+            "claimIds": [],
+            "digest": "612d65e9f6932bfbdf58dd6516d24dd340d746ff1ce19d0f7dd92105f5d1c00d",
+            "environment": {
+              "adapter": "podman-rootless",
+              "digest": "2958f6c7eeeda62a7d55420813bdd6b73968907eec2587bc80f63ac2daadb186",
+              "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+              "networkMode": "none",
+              "platform": "linux-amd64",
+              "toolchainVersion": "speccircuit-verification-image unpinned placeholder; VK6 records the built digest"
+            },
+            "evidenceId": "evd_e609d11499134198cba90515",
+            "evidenceKind": "exit_code",
+            "missing": false,
+            "policyDigest": "56a7f994434a396805a51c78e2d974abc709b1172d5ba16fcc62b6ffa9665067",
+            "process": {
+              "durationMs": 3,
+              "exitCode": 0,
+              "limitExceeded": null,
+              "signal": null,
+              "status": "exited"
+            },
+            "profileDigest": "1ff90d2d347dd515bda47776e88d7d5408d0e5958f02dee4a138b0ce44fe1963",
+            "rationaleCodes": [
+              "check_passed"
+            ],
+            "recordedAt": "2026-09-09T02:26:40.320353Z",
+            "reports": [],
+            "requestDigest": "d45ed7586a830252b69f4b7a28c9b7a6c6f86f6e0c8d38cdad489ab57b25f175",
+            "requestId": "vreq_27871a550738df9686ade30b",
+            "requirementIds": [],
+            "schemaVersion": 1,
+            "source": {
+              "baseSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "repository": "DEMO/sample",
+              "revisionArtifact": {
+                "classification": "revision_archive",
+                "digest": "ef2cf0b9a7c1fbc7951845cfe26f0e4781e71a795ede06bdb1118edc85c5dc84",
+                "mediaType": "application/x-tar",
+                "sizeBytes": 10240
+              }
+            },
+            "status": "passed",
+            "stderr": null,
+            "stderrTruncated": false,
+            "stdout": {
+              "classification": "command_stdout",
+              "digest": "af0aaeff2b30e388f131cf7277a4f08132755b10bc7dd71f5f3954af92c752e3",
+              "mediaType": "text/plain",
+              "sizeBytes": 5027
+            },
+            "stdoutTruncated": false,
+            "target": null,
+            "templateId": "python.compileall",
+            "templateVersion": 1,
+            "truncated": false
+          }
+        ],
+        "latestAttemptNumber": 1,
+        "limits": {
+          "cpuSeconds": 1200,
+          "maxArtifactBytes": 67108864,
+          "maxArtifactCount": 64,
+          "maxPids": 512,
+          "memoryBytes": 2147483648,
+          "outputBytes": 4194304,
+          "wallTimeSeconds": 900,
+          "writableBytes": 2147483648
+        },
+        "policyDigest": "56a7f994434a396805a51c78e2d974abc709b1172d5ba16fcc62b6ffa9665067",
+        "policyId": "pilot.python",
+        "policyVersion": 1,
+        "profileDigest": "1ff90d2d347dd515bda47776e88d7d5408d0e5958f02dee4a138b0ce44fe1963",
+        "profileId": "pilot.python",
+        "profileVersion": 1,
+        "requestDigest": "d45ed7586a830252b69f4b7a28c9b7a6c6f86f6e0c8d38cdad489ab57b25f175",
+        "requestId": "vreq_27871a550738df9686ade30b",
+        "runId": "82eced42-e2ff-4919-b846-b5ae983027bf",
+        "schemaVersion": 1,
+        "selectedDecisions": {
+          "protected_requirement:req.python-suite": "gate_3def734b8459b7abe6905791",
+          "publication": "gate_fa6cf607d8eb822d2b4f30df"
+        },
+        "source": {
+          "baseSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "repository": "DEMO/sample",
+          "revisionArtifact": {
+            "classification": "revision_archive",
+            "digest": "ef2cf0b9a7c1fbc7951845cfe26f0e4781e71a795ede06bdb1118edc85c5dc84",
+            "mediaType": "application/x-tar",
+            "sizeBytes": 10240
+          }
+        },
+        "stale": false
+      }
+    ],
+    "runId": "82eced42-e2ff-4919-b846-b5ae983027bf",
+    "sandboxReady": true,
+    "sandboxUnavailabilityReason": null,
+    "state": "available",
+    "stepOutput": {
+      "attempt_id": "att_41f94d7474f94314230b1d6e",
+      "authority": "evidence_only",
+      "blocked_scopes": [],
+      "check_status_counts": {
+        "incomplete": 1,
+        "passed": 1
+      },
+      "claim_assessments": {
+        "claim_90ab44591c610efc97698b93": "inconclusive"
+      },
+      "gate_decisions": {
+        "protected_requirement:req.python-suite": "inconclusive",
+        "publication": "inconclusive"
+      },
+      "gate_effect": "shadow",
+      "request_id": "vreq_27871a550738df9686ade30b",
+      "selected_gate_decisions": {
+        "protected_requirement:req.python-suite": "inconclusive",
+        "publication": "inconclusive"
+      },
+      "status": "completed"
+    },
+    "stepStatus": "completed",
+    "textProjections": [
+      {
+        "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "behaviorRevision": "f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e",
+        "content": "DRAKON verification\nformat=drakon_verification_text_v1\nbehavior_id=behavior_1efb34a0d12ec63bbbeb9db9\nrevision=f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e\nrequest_id=\"vreq_27871a550738df9686ade30b\"\nauthority=evidence_only\ntree:\n  [ ] DRAKON behavior behavior_1efb34a0d12ec63bbbeb9db9\n  format=drakon_text_v1\n  revision=f1d022e7c7f4d950a39638dfbd1cf48a4f0b7dcbf4d6e1e269600b508038171e\n  title=\"Calculate total\"\n  description=\"Return the total exposed by the service.\"\n  abstraction_level=null\n  assumptions=[]\n  unresolved_questions=[]\n  body:\n    [ ] action step_d0897db47ff542f603af8bd3 title=\"Return the value increased by one\"\n      verification: states=[\"claim:inconclusive\"]\n        claim claim_90ab44591c610efc97698b93 kind=defect status=inconclusive assessment=asm_679b0acbda17cb3aa41878e2\nbehavior:\n  <none>\ngeneral:\n  verification: states=[\"check:incomplete\",\"check:passed\",\"evidence:missing\"]\n    check chk_94c31302eb8207906247ad78 template=python.pytest kind=regression status=incomplete flags=[\"missing\"] evidence=evd_c4076cd2ba5bb47f1828f4a1\n    check chk_a4243635867f32d386aed879 template=python.compileall kind=static status=passed evidence=evd_e609d11499134198cba90515\nevidence:\n  {\"checkId\":\"chk_94c31302eb8207906247ad78\",\"checkKind\":\"regression\",\"digest\":\"426d1b5e2e52c49a76203df9160bb7e74eb607a72ccc7b1b10f3f59c994a3aa9\",\"evidenceId\":\"evd_c4076cd2ba5bb47f1828f4a1\",\"missing\":true,\"status\":\"incomplete\",\"templateId\":\"python.pytest\",\"truncated\":false}\n  {\"checkId\":\"chk_a4243635867f32d386aed879\",\"checkKind\":\"static\",\"digest\":\"612d65e9f6932bfbdf58dd6516d24dd340d746ff1ce19d0f7dd92105f5d1c00d\",\"evidenceId\":\"evd_e609d11499134198cba90515\",\"missing\":false,\"status\":\"passed\",\"templateId\":\"python.compileall\",\"truncated\":false}\nassessments:\n  {\"assessmentId\":\"asm_679b0acbda17cb3aa41878e2\",\"claimId\":\"claim_90ab44591c610efc97698b93\",\"claimKind\":\"defect\",\"digest\":\"a048c7ec5a9ea90eef34cc5b0e22fe1e52d5e24b87d9db67e8aeb036a2671310\",\"status\":\"inconclusive\"}\ngates:\n  {\"decisionId\":\"gate_3def734b8459b7abe6905791\",\"digest\":\"c778f86ff590cc4465092fb3edef9a7b19d1cad8d30b7800424ad02dc27fa76e\",\"scopeKey\":\"protected_requirement:req.python-suite\",\"status\":\"inconclusive\"}\n  {\"decisionId\":\"gate_fa6cf607d8eb822d2b4f30df\",\"digest\":\"66d8d51ecb9f7011499b05eb6aa501b2205c413a2ea16a6408565530e9a64228\",\"scopeKey\":\"publication\",\"status\":\"inconclusive\"}\nhuman_decision:\n  <none>\nsummary={\"checkStatuses\":[[\"incomplete\",1],[\"passed\",1]],\"claimStatuses\":[[\"inconclusive\",1]],\"gateStatuses\":[[\"inconclusive\",2]],\"generalRecords\":2,\"groundedTargets\":1,\"missingEvidence\":1,\"truncatedEvidence\":0}\n",
+        "format": "drakon_verification_text_v1",
+        "itemId": "impact_e59598252e34f3ca5304683d",
+        "requestId": "vreq_27871a550738df9686ade30b"
+      }
+    ]
+  }
+}

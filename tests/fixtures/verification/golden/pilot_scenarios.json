@@ -1,0 +1,118 @@
+{
+  "all_reproductions_fail_and_block": {
+    "assessments": {
+      "claim-false-finding": [
+        "supported",
+        "f7719da29ea87451a2d147788f5523fac8738030093a6cc20d3a87ad839a8e86"
+      ],
+      "claim-suite": [
+        "supported",
+        "a7e4302dd7bf4479450180f62690359d5884fbf85d719bca88626f0d0124f398"
+      ],
+      "claim-true-defect": [
+        "supported",
+        "1d75907decb7c331a1d12ea3b457c44338d498a5407335b811464715bbc73911"
+      ]
+    },
+    "decisions": {
+      "protected_requirement:req.python-suite": [
+        "blocked",
+        "12383eca5cf0e0115e2fc27ee2a158f24ac73542dcb2af889a5455dfa64cf66c"
+      ],
+      "publication": [
+        "blocked",
+        "e968b2288955244b58d6347983630aaf6a1bf3562ad63294b6c4c72c39f976f3"
+      ]
+    },
+    "evidence": {
+      "chk_0f646ba4d2c6e4c0b760944e": [
+        "failed",
+        "de09b6dd36c1302138c01f1e421c3707ecb2ca52d18cb96503d96b2e35ffe1e9"
+      ],
+      "chk_4513539137de0a8bcafeb170": [
+        "passed",
+        "fe073ee673acad253a53b2a78fa85a6fd6a663bd682bfa4e3b185ed933963e72"
+      ],
+      "chk_8467aaa313663458e3531745": [
+        "passed",
+        "96cb3c882dc97a31d85125f4264a7f354aabb0f77904ae09cdcd7067ec8e9eb4"
+      ],
+      "chk_afe3b2ac2d4c8e19d0f58e1d": [
+        "failed",
+        "9075a5aec60443e16e8121cb6e69031b905fb833596576f7148028d8a40c8a0b"
+      ]
+    },
+    "plan_digest": "77eb83ed846bce27860a595434186417d008036f7b0ab67675f0c5f2c83c20de",
+    "request_digest": "f99932606528501be4fa1097bfb971b435b725f8ed51b49c4686f91f0aa229e0"
+  },
+  "healthy": {
+    "assessments": {
+      "claim-false-finding": [
+        "contradicted",
+        "d7d796bcb738284ea5b1cbddf0677b6973ea70715f0b18355312bb209a07c06b"
+      ],
+      "claim-suite": [
+        "supported",
+        "ae930f3fd04cfeaa98fe3c51b4b7d5ba6f3e9eb89f01ea9b0f586cb11b8c3789"
+      ]
+    },
+    "decisions": {
+      "protected_requirement:req.python-suite": [
+        "requirements_satisfied",
+        "249294d9d4cc77c511603a634a8c425c2b2ac40761af789d3f780a4a6e5eb7ca"
+      ],
+      "publication": [
+        "requirements_satisfied",
+        "aa36573de5b122a88dfe2f5f592b30d889f4dd8f4e01627507d814116c5485c9"
+      ]
+    },
+    "evidence": {
+      "chk_0f646ba4d2c6e4c0b760944e": [
+        "passed",
+        "97b3e5b621ae792959c9a6844f7d1c1184b754ee030c334a59bb6da4c478db12"
+      ],
+      "chk_4513539137de0a8bcafeb170": [
+        "passed",
+        "09f2dc2450128e6b60aa0ce1c52a3e37d76b525197072598fa8bef39c1d2e8d7"
+      ],
+      "chk_8467aaa313663458e3531745": [
+        "passed",
+        "6192ab373ecf98d792a55c6197aa39ea080137a097ab3bc2f903838e27475770"
+      ]
+    },
+    "plan_digest": "a0a59cd4945b67ac87691786c6a3fc604fc8459524161447c6b497c4573ca936",
+    "request_digest": "34aeccf7c3921fd7d2ff9f28e0756baa3e102c56dc4bc68bf853a71acdddad50"
+  },
+  "policy_digest": "ef0db9daf59fea95937809b5eb1507c1079a674fd15df476bab8fafdb172d143",
+  "profile_digest": "c907e6bd5c8c45ee0f5d6405515850f7a4b7cbd8575a5d712516f056970a20a0",
+  "suite_failed": {
+    "assessments": {
+      "claim-suite": [
+        "contradicted",
+        "4aaa1be52c9a5b13bcd3ae16371d5d469011bf8bd4b39b58d23311928a4ee383"
+      ]
+    },
+    "decisions": {
+      "protected_requirement:req.python-suite": [
+        "blocked",
+        "cbb849e0738c3241a3006abf4cebf1ca7c9d0a2a0507ff90df4c2f20789d9cb6"
+      ],
+      "publication": [
+        "blocked",
+        "3f96978c92384d8f4cb0238b78ca84c9418e2a70502cd6addb568a435aa9374d"
+      ]
+    },
+    "evidence": {
+      "chk_4513539137de0a8bcafeb170": [
+        "passed",
+        "704731f2cb93e216bd3d75c49ebf0846be65282eb0763422d5288e587fa144b4"
+      ],
+      "chk_8467aaa313663458e3531745": [
+        "failed",
+        "c1ba0ac7795f1a42bda4c33e4732edb42189d35174c99e1b5eb3f39a896d58d9"
+      ]
+    },
+    "plan_digest": "d0449fb20febcec169289beaccc8f393292cd734f13430f2abc8b66bad866776",
+    "request_digest": "ce76278e61835c779b3d3b5b234dc5781a3010128551fec62651d2b47c4f0499"
+  }
+}

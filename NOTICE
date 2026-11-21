@@ -1,0 +1,89 @@
+SpecCircuit
+Copyright 2026 Anton Nikiforov
+
+This product includes software developed by the SpecCircuit project.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License in the LICENSE file at the root of this repository, or at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+--------------------------------------------------------------------------------
+
+THIRD-PARTY DEPENDENCIES
+
+This project depends on third-party software distributed under its own terms.
+The list below covers direct dependencies only; each carries its own transitive
+tree. A complete, machine-generated inventory is produced by the SBOM process
+(see CONTRIBUTING.md); this file records attribution required by dependency
+licenses and is not a substitute for that inventory.
+
+Python (declared in pyproject.toml):
+
+    alembic .................... MIT          (migrations; adopted 2026-10-13)
+    anthropic .................. MIT
+    cryptography ............... Apache-2.0 OR BSD-3-Clause
+                                              (GitHub App JWT signing)
+    fastapi .................... MIT
+    httpx ...................... BSD-3-Clause
+    pydantic ................... MIT
+    pydantic-settings .......... MIT
+    sqlalchemy ................. MIT
+    tree-sitter ................ MIT
+    tree-sitter-python ......... MIT
+    tree-sitter-typescript ..... MIT
+    uvicorn[standard] .......... BSD-3-Clause
+
+JavaScript / TypeScript (declared in apps/web/package.json):
+
+    @playwright/test ........... Apache-2.0   (browser tests only; adopted 2026-11-12)
+    @tanstack/react-query ...... MIT
+    @vitejs/plugin-react ....... MIT
+    react ...................... MIT
+    react-dom .................. MIT
+    typescript ................. Apache-2.0
+    vite ....................... MIT
+    zod ........................ MIT
+
+Transitive dependencies of note:
+
+    certifi .................... MPL-2.0
+    mako ....................... MIT          (via alembic)
+    markupsafe ................. BSD-3-Clause (via mako)
+    cffi ....................... MIT-0        (via cryptography)
+    pycparser .................. BSD-3-Clause (via cffi)
+
+    certifi is redistributed unmodified. MPL-2.0 is a file-level copyleft
+    license: it imposes obligations on modified copies of the covered files
+    themselves and does not extend to this project's own source. Source for
+    certifi is available at https://github.com/certifi/python-certifi.
+
+Dependency versions and licenses were verified against the resolved environment
+on 2026-08-27; the additions (alembic 1.20.0, mako 1.4.3, markupsafe 3.0.4,
+cryptography 50.0.2, cffi 2.1.1, pycparser 3.11) were added from uv.lock on 2026-10-13,
+and @playwright/test 1.65.0 from apps/web/pnpm-lock.yaml on 2026-11-12; their licenses
+were taken from package metadata without a separate review. @playwright/test is a
+development dependency, and
+the browser it downloads is used only to run tests, never distributed with the
+product. Licenses can change between releases; re-verify when upgrading,
+and regenerate this file as part of the dependency-approval process.
+
+--------------------------------------------------------------------------------
+
+TRADEMARKS
+
+The Apache License, Version 2.0 does not grant permission to use the trade
+names, trademarks, service marks, or product names of the licensor, except as
+required for reasonable and customary use in describing the origin of the work
+and reproducing the content of this NOTICE file (see LICENSE, section 6).
+
+Bitbucket and Jira are trademarks of Atlassian. Azure, Microsoft Foundry, and
+Entra are trademarks of Microsoft. Claude is a trademark of Anthropic. GitHub is
+a trademark of GitHub, Inc. These names are used only to identify the systems
+this software interoperates with; no affiliation or endorsement is implied.

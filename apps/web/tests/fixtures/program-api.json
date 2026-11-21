@@ -1,0 +1,979 @@
+{
+  "apply": {
+    "outcome": {
+      "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+      "diff": {
+        "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+        "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "changes": [
+          {
+            "fields": [
+              {
+                "after": "Return the stored total",
+                "before": "Return original total",
+                "field": "title"
+              }
+            ],
+            "stepId": "step_d0897db47ff542f603af8bd3",
+            "summary": "Changed step step_d0897db47ff542f603af8bd3 fields: title.",
+            "type": "step_changed"
+          }
+        ],
+        "status": "modified",
+        "targetRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146"
+      },
+      "exceptional": false,
+      "pointerVersion": 1,
+      "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+      "rejectionCode": null,
+      "rejectionDetail": null,
+      "resultingRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+      "schemaVersion": 1,
+      "status": "applied",
+      "targetPointer": "desired",
+      "transactionDigest": "fec95b900872515a82fb227510f75c529d8b6463345452e481c77539f407e16b",
+      "transactionId": "tx_web"
+    }
+  },
+  "behaviors": [
+    {
+      "attachmentId": "att_web",
+      "pointers": {
+        "current": {
+          "kind": "current",
+          "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+          "projectId": "prj_web",
+          "revision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+          "version": 1
+        },
+        "desired": {
+          "kind": "desired",
+          "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+          "projectId": "prj_web",
+          "revision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+          "version": 1
+        }
+      },
+      "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+      "projectId": "prj_web",
+      "retired": false,
+      "title": "Calculate total"
+    }
+  ],
+  "capabilities": {
+    "graphicalEditorEnabled": true,
+    "operatorConfigured": true,
+    "publicationEnabled": false,
+    "publishGrants": [],
+    "textFormats": [
+      "behavior_history_text_v1",
+      "reconciliation_text_v1",
+      "semantic_comparison_text_v1",
+      "behavior_transaction_text_v1",
+      "drakon_text_v1"
+    ],
+    "writesEnabled": true
+  },
+  "comparison": {
+    "ambiguityCandidateIds": [],
+    "comparisonId": "cmp_2abbea1dd671cab082b7903b12205695",
+    "coverage": null,
+    "coverageDigest": null,
+    "diff": {
+      "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+      "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+      "changes": [
+        {
+          "fields": [
+            {
+              "after": "Return the stored total",
+              "before": "Return original total",
+              "field": "title"
+            }
+          ],
+          "stepId": "step_d0897db47ff542f603af8bd3",
+          "summary": "Changed step step_d0897db47ff542f603af8bd3 fields: title.",
+          "type": "step_changed"
+        }
+      ],
+      "status": "modified",
+      "targetRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146"
+    },
+    "diffAlgorithmVersion": "diff_behavior_v1+drakon_text_v1",
+    "evidenceRefs": [],
+    "kind": "current_vs_desired",
+    "leftRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+    "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+    "projectId": "prj_web",
+    "rightRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+    "schemaVersion": 1
+  },
+  "history": {
+    "behavior": {
+      "attachmentId": "att_web",
+      "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+      "projectId": "prj_web",
+      "retired": false,
+      "title": "Calculate total"
+    },
+    "pointerMoves": [
+      {
+        "actor": {
+          "operatorId": "operator.alice",
+          "surface": "api"
+        },
+        "expectedRevision": null,
+        "expectedVersion": 0,
+        "kind": "current",
+        "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "projectId": "prj_web",
+        "promotionId": "prm_web",
+        "reason": "promotion",
+        "resolutionId": null,
+        "revision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+        "transactionId": null
+      },
+      {
+        "actor": {
+          "operatorId": "operator.alice",
+          "surface": "drakon"
+        },
+        "expectedRevision": null,
+        "expectedVersion": 0,
+        "kind": "desired",
+        "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "projectId": "prj_web",
+        "promotionId": null,
+        "reason": "transaction",
+        "resolutionId": null,
+        "revision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+        "transactionId": "tx_web"
+      }
+    ],
+    "pointers": [
+      {
+        "kind": "current",
+        "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "projectId": "prj_web",
+        "revision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+        "version": 1
+      },
+      {
+        "kind": "desired",
+        "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "projectId": "prj_web",
+        "revision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+        "version": 1
+      }
+    ],
+    "promotions": [
+      {
+        "actor": {
+          "operatorId": "operator.alice",
+          "surface": "api"
+        },
+        "attachmentId": "att_web",
+        "behaviorRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+        "comparisonContentSha": "8c3ae5f03625e6332b54b6cbdd9faaaf51d45780bae840e00bd32b8c78f3ab02",
+        "comparisonItemId": "impact_e59598252e34f3ca5304683d",
+        "comparisonStatus": "complete",
+        "coverageDigest": null,
+        "createdBehavior": true,
+        "evidenceRefs": [
+          {
+            "availability": "available",
+            "digest": "e53002c0bedaf0e3751b50cfac375bf19b1cadcfbd996061e65cd2bb23dc4508",
+            "kind": "claim_assessment",
+            "recordId": "asm_e09773516d60b5163a79685d",
+            "runId": null,
+            "status": "inconclusive"
+          },
+          {
+            "availability": "available",
+            "digest": "321d96b3dd62ba75129bbf0162237a2cb8cdaa93490909b0240b7ee85b1051dc",
+            "kind": "gate_decision",
+            "recordId": "gate_419a24b1085bcd76b145da8e",
+            "runId": null,
+            "status": "policy_denied"
+          },
+          {
+            "availability": "available",
+            "digest": "bd91097370151a40fbf60216d791bef3c98a98e3ee24d8e0e297097f3193226d",
+            "kind": "gate_decision",
+            "recordId": "gate_472dd7588c6a40d5365c7bf7",
+            "runId": null,
+            "status": "policy_denied"
+          },
+          {
+            "availability": "available",
+            "digest": "87ec0433a8bca56bab1c2cbd4d012de90eda1ca6f5cc6c4be5b95a10a6383478",
+            "kind": "verification_evidence",
+            "recordId": "evd_32b2119e2d795559c0947eef",
+            "runId": null,
+            "status": "policy_denied"
+          },
+          {
+            "availability": "available",
+            "digest": "3a912530fa3d40df4f279f1b482817728aebd5f6aa4959805167a4e4a3f54ed5",
+            "kind": "verification_evidence",
+            "recordId": "evd_b495662540c9512620956dea",
+            "runId": null,
+            "status": "policy_denied"
+          }
+        ],
+        "parentRevision": null,
+        "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "projectId": "prj_web",
+        "promotionId": "prm_web",
+        "rationale": null,
+        "resolutionId": null,
+        "runId": "4f61b209-7948-45fa-969d-6eed12928d2f",
+        "runWithdrawn": false,
+        "schemaVersion": 1,
+        "seeding": "unseeded",
+        "side": "before",
+        "sourceBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "sourceBehaviorRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+        "targetPointer": "current"
+      }
+    ],
+    "revisions": [
+      {
+        "actor": {
+          "operatorId": "operator.alice",
+          "surface": "api"
+        },
+        "behaviorRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+        "body": {
+          "abstractionLevel": null,
+          "assumptions": [],
+          "body": [
+            {
+              "acceptanceCriteria": [],
+              "confidence": "high",
+              "id": "step_d0897db47ff542f603af8bd3",
+              "intent": null,
+              "invariants": [],
+              "sourceRefs": [
+                {
+                  "endLine": 4,
+                  "note": null,
+                  "repoRelativePath": "src/service.ts",
+                  "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "role": "implementation",
+                  "startLine": 4,
+                  "symbol": null
+                }
+              ],
+              "title": "Return original total",
+              "type": "action"
+            }
+          ],
+          "description": "Return the total exposed by the service.",
+          "id": "behavior_1efb34a0d12ec63bbbeb9db9",
+          "revision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+          "schemaVersion": 1,
+          "title": "Calculate total",
+          "unresolvedQuestions": []
+        },
+        "bodyDigest": "a33ecf10a4659b30be957fe31e2d9f0a729e67e16756c767ca2005ec887d8276",
+        "evidenceRefs": [
+          {
+            "availability": "available",
+            "digest": "e53002c0bedaf0e3751b50cfac375bf19b1cadcfbd996061e65cd2bb23dc4508",
+            "kind": "claim_assessment",
+            "recordId": "asm_e09773516d60b5163a79685d",
+            "runId": null,
+            "status": "inconclusive"
+          },
+          {
+            "availability": "available",
+            "digest": "321d96b3dd62ba75129bbf0162237a2cb8cdaa93490909b0240b7ee85b1051dc",
+            "kind": "gate_decision",
+            "recordId": "gate_419a24b1085bcd76b145da8e",
+            "runId": null,
+            "status": "policy_denied"
+          },
+          {
+            "availability": "available",
+            "digest": "bd91097370151a40fbf60216d791bef3c98a98e3ee24d8e0e297097f3193226d",
+            "kind": "gate_decision",
+            "recordId": "gate_472dd7588c6a40d5365c7bf7",
+            "runId": null,
+            "status": "policy_denied"
+          },
+          {
+            "availability": "available",
+            "digest": "87ec0433a8bca56bab1c2cbd4d012de90eda1ca6f5cc6c4be5b95a10a6383478",
+            "kind": "verification_evidence",
+            "recordId": "evd_32b2119e2d795559c0947eef",
+            "runId": null,
+            "status": "policy_denied"
+          },
+          {
+            "availability": "available",
+            "digest": "3a912530fa3d40df4f279f1b482817728aebd5f6aa4959805167a4e4a3f54ed5",
+            "kind": "verification_evidence",
+            "recordId": "evd_b495662540c9512620956dea",
+            "runId": null,
+            "status": "policy_denied"
+          }
+        ],
+        "exceptional": false,
+        "origin": "promotion",
+        "parentRevisions": [],
+        "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "projectId": "prj_web",
+        "promotionId": "prm_web",
+        "schemaVersion": 1,
+        "sourceComparisonSha": "8c3ae5f03625e6332b54b6cbdd9faaaf51d45780bae840e00bd32b8c78f3ab02",
+        "sourceGitRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "transactionId": null
+      },
+      {
+        "actor": {
+          "operatorId": "operator.alice",
+          "surface": "drakon"
+        },
+        "behaviorRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+        "body": {
+          "abstractionLevel": null,
+          "assumptions": [],
+          "body": [
+            {
+              "acceptanceCriteria": [],
+              "confidence": "high",
+              "id": "step_d0897db47ff542f603af8bd3",
+              "intent": null,
+              "invariants": [],
+              "sourceRefs": [
+                {
+                  "endLine": 4,
+                  "note": null,
+                  "repoRelativePath": "src/service.ts",
+                  "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "role": "implementation",
+                  "startLine": 4,
+                  "symbol": null
+                }
+              ],
+              "title": "Return the stored total",
+              "type": "action"
+            }
+          ],
+          "description": "Return the total exposed by the service.",
+          "id": "behavior_1efb34a0d12ec63bbbeb9db9",
+          "revision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+          "schemaVersion": 1,
+          "title": "Calculate total",
+          "unresolvedQuestions": []
+        },
+        "bodyDigest": "776206ed948c0de4ccdcc16d23fbfa1108a68a17a60f1cbe6df405f0d254c533",
+        "evidenceRefs": [],
+        "exceptional": false,
+        "origin": "correction",
+        "parentRevisions": [
+          "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456"
+        ],
+        "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "projectId": "prj_web",
+        "promotionId": null,
+        "schemaVersion": 1,
+        "sourceComparisonSha": null,
+        "sourceGitRevision": null,
+        "transactionId": "tx_web"
+      }
+    ],
+    "transactions": [
+      {
+        "outcome": {
+          "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+          "diff": {
+            "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+            "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+            "changes": [
+              {
+                "fields": [
+                  {
+                    "after": "Return the stored total",
+                    "before": "Return original total",
+                    "field": "title"
+                  }
+                ],
+                "stepId": "step_d0897db47ff542f603af8bd3",
+                "summary": "Changed step step_d0897db47ff542f603af8bd3 fields: title.",
+                "type": "step_changed"
+              }
+            ],
+            "status": "modified",
+            "targetRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146"
+          },
+          "exceptional": false,
+          "pointerVersion": 1,
+          "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+          "rejectionCode": null,
+          "rejectionDetail": null,
+          "resultingRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+          "schemaVersion": 1,
+          "status": "applied",
+          "targetPointer": "desired",
+          "transactionDigest": "fec95b900872515a82fb227510f75c529d8b6463345452e481c77539f407e16b",
+          "transactionId": "tx_web"
+        },
+        "transaction": {
+          "actor": {
+            "operatorId": "operator.alice",
+            "surface": "drakon"
+          },
+          "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+          "commands": [
+            {
+              "commandId": "gesture-1",
+              "confidence": null,
+              "evidence": [],
+              "patch": {
+                "stepType": "action",
+                "title": "Return the stored total"
+              },
+              "reason": null,
+              "stepId": "step_d0897db47ff542f603af8bd3",
+              "type": "update_step"
+            }
+          ],
+          "exceptional": false,
+          "origin": "drakon",
+          "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+          "projectId": "prj_web",
+          "rationale": null,
+          "schemaVersion": 1,
+          "targetPointer": "desired",
+          "transactionId": "tx_web"
+        }
+      },
+      {
+        "outcome": {
+          "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+          "diff": null,
+          "exceptional": false,
+          "pointerVersion": null,
+          "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+          "rejectionCode": "stale_base",
+          "rejectionDetail": null,
+          "resultingRevision": null,
+          "schemaVersion": 1,
+          "status": "rejected",
+          "targetPointer": "desired",
+          "transactionDigest": "a27f0a772c25621348ec584d58ab738dc04871b109c030f195cf652add0cbc9b",
+          "transactionId": "tx_web_stale"
+        },
+        "transaction": {
+          "actor": {
+            "operatorId": "operator.alice",
+            "surface": "drakon"
+          },
+          "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+          "commands": [
+            {
+              "commandId": "gesture-1",
+              "confidence": null,
+              "evidence": [],
+              "patch": {
+                "stepType": "action",
+                "title": "Return the stored total"
+              },
+              "reason": null,
+              "stepId": "step_d0897db47ff542f603af8bd3",
+              "type": "update_step"
+            }
+          ],
+          "exceptional": false,
+          "origin": "drakon",
+          "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+          "projectId": "prj_web",
+          "rationale": null,
+          "schemaVersion": 1,
+          "targetPointer": "desired",
+          "transactionId": "tx_web_stale"
+        }
+      }
+    ]
+  },
+  "preview": {
+    "artifacts": [
+      {
+        "artifactKind": "comparison_report",
+        "idempotencyKey": "pubk_7f3f1347bab899ec41d7ab39e89c354fef0b71ee",
+        "payload": {
+          "artifactKind": "comparison_report",
+          "body": "**Informational only: a product-computed behavior comparison. It is not behavior acceptance, a conformance proof, semantic truth, or merge safety.**\n\nNo reconciled project behaviors are in scope for this review.\nNot in project history or awaiting a human reconciliation decision: ambiguous 1.\n**Unresolved ambiguity: 1 candidates.** Nothing ambiguous is shown as conformance.\n\nCoverage: not recorded for this review (treat as partial).\n\nCheck status: no verification recorded.\nClaim support: no assessments recorded.\nProtected gate: no decision recorded.\nHuman review decision: not recorded by this product.\n\nComparison set: `cmpset_da779e29753ebd1e7e4771d9`\nBehavior revisions digest: `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`\nHead revision: `cccccccccccccccccccccccccccccccccccccccc`\nTemplate: `publication_template_v1`",
+          "conclusion": "neutral",
+          "schemaVersion": 1,
+          "summary": "0 of 0 project behaviors differ from accepted current; 1 unresolved ambiguity; coverage not recorded. Informational only: a product-computed behavior comparison. It is not behavior acceptance, a conformance proof, semantic truth, or merge safety.",
+          "templateVersion": "publication_template_v1",
+          "title": "Behavior comparison (informational): 0 behaviors",
+          "truncated": false
+        },
+        "payloadDigest": "7084918b1d1f0429cb71e35b3e447611f269e2f42b54b7385d609b03b19e667a"
+      },
+      {
+        "artifactKind": "comparison_comment",
+        "idempotencyKey": "pubk_3fbc96782c29bc1de5eadc16a70981cdaf41a6ef",
+        "payload": {
+          "artifactKind": "comparison_comment",
+          "body": "**Informational only: a product-computed behavior comparison. It is not behavior acceptance, a conformance proof, semantic truth, or merge safety.**\n\nNo reconciled project behaviors are in scope for this review.\nNot in project history or awaiting a human reconciliation decision: ambiguous 1.\n**Unresolved ambiguity: 1 candidates.** Nothing ambiguous is shown as conformance.\n\nCoverage: not recorded for this review (treat as partial).\n\nCheck status: no verification recorded.\nClaim support: no assessments recorded.\nProtected gate: no decision recorded.\nHuman review decision: not recorded by this product.\n\nComparison set: `cmpset_da779e29753ebd1e7e4771d9`\nBehavior revisions digest: `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`\nHead revision: `cccccccccccccccccccccccccccccccccccccccc`\nTemplate: `publication_template_v1`",
+          "conclusion": "neutral",
+          "schemaVersion": 1,
+          "summary": "0 of 0 project behaviors differ from accepted current; 1 unresolved ambiguity; coverage not recorded. Informational only: a product-computed behavior comparison. It is not behavior acceptance, a conformance proof, semantic truth, or merge safety.",
+          "templateVersion": "publication_template_v1",
+          "title": "Behavior comparison (informational): 0 behaviors",
+          "truncated": false
+        },
+        "payloadDigest": "d637f650c1f0554192b9bfac0d9bb48cee48df925cb586ef3a831e2513badaf8"
+      }
+    ],
+    "comparisonSetId": "cmpset_da779e29753ebd1e7e4771d9",
+    "planDigest": "4429eaad9c82dc0df17d96667f8495588f3201a99ff38a74e698f4bf44f8c4b0",
+    "refusal": null,
+    "target": {
+      "attachmentId": "att_web",
+      "headRevision": "cccccccccccccccccccccccccccccccccccccccc",
+      "projectId": "prj_web",
+      "pullRequest": 1,
+      "repository": {
+        "host": "demo.local",
+        "providerKind": "bitbucket_dc",
+        "repositoryKey": "DEMO/sample"
+      },
+      "schemaVersion": 1
+    }
+  },
+  "project": {
+    "attachments": [
+      {
+        "accessStatus": "unverified",
+        "attachmentId": "att_web",
+        "projectId": "prj_web",
+        "publicationEnabled": false,
+        "publishGrantRef": null,
+        "readGrantRef": null,
+        "repository": {
+          "host": "demo.local",
+          "providerKind": "bitbucket_dc",
+          "repositoryKey": "DEMO/sample"
+        },
+        "schemaVersion": 1
+      }
+    ],
+    "hiddenAttachments": 0,
+    "project": {
+      "name": "Web contract",
+      "projectId": "prj_web",
+      "schemaVersion": 1
+    }
+  },
+  "projects": [
+    {
+      "name": "Web contract",
+      "projectId": "prj_web",
+      "schemaVersion": 1
+    }
+  ],
+  "publications": [
+    {
+      "artifactKind": "comparison_report",
+      "behaviorRevision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "conclusion": "neutral",
+      "idempotencyKey": "pubk_7f3f1347bab899ec41d7ab39e89c354fef0b71ee",
+      "payloadDigest": "7084918b1d1f0429cb71e35b3e447611f269e2f42b54b7385d609b03b19e667a",
+      "projectId": "prj_web",
+      "providerObject": null,
+      "refusal": "writes_disabled",
+      "schemaVersion": 1,
+      "semanticComparisonId": "cmpset_da779e29753ebd1e7e4771d9",
+      "state": "refused",
+      "supersededBy": null,
+      "target": {
+        "attachmentId": "att_web",
+        "headRevision": "cccccccccccccccccccccccccccccccccccccccc",
+        "projectId": "prj_web",
+        "pullRequest": 1,
+        "repository": {
+          "host": "demo.local",
+          "providerKind": "bitbucket_dc",
+          "repositoryKey": "DEMO/sample"
+        },
+        "schemaVersion": 1
+      },
+      "targetId": "tgt_72642776eebf8dd967b0fd86"
+    },
+    {
+      "artifactKind": "comparison_comment",
+      "behaviorRevision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "conclusion": "neutral",
+      "idempotencyKey": "pubk_3fbc96782c29bc1de5eadc16a70981cdaf41a6ef",
+      "payloadDigest": "d637f650c1f0554192b9bfac0d9bb48cee48df925cb586ef3a831e2513badaf8",
+      "projectId": "prj_web",
+      "providerObject": null,
+      "refusal": "writes_disabled",
+      "schemaVersion": 1,
+      "semanticComparisonId": "cmpset_da779e29753ebd1e7e4771d9",
+      "state": "refused",
+      "supersededBy": null,
+      "target": {
+        "attachmentId": "att_web",
+        "headRevision": "cccccccccccccccccccccccccccccccccccccccc",
+        "projectId": "prj_web",
+        "pullRequest": 1,
+        "repository": {
+          "host": "demo.local",
+          "providerKind": "bitbucket_dc",
+          "repositoryKey": "DEMO/sample"
+        },
+        "schemaVersion": 1
+      },
+      "targetId": "tgt_72642776eebf8dd967b0fd86"
+    }
+  ],
+  "publish": {
+    "records": [
+      {
+        "artifactKind": "comparison_report",
+        "behaviorRevision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "conclusion": "neutral",
+        "idempotencyKey": "pubk_7f3f1347bab899ec41d7ab39e89c354fef0b71ee",
+        "payloadDigest": "7084918b1d1f0429cb71e35b3e447611f269e2f42b54b7385d609b03b19e667a",
+        "projectId": "prj_web",
+        "providerObject": null,
+        "refusal": "writes_disabled",
+        "schemaVersion": 1,
+        "semanticComparisonId": "cmpset_da779e29753ebd1e7e4771d9",
+        "state": "refused",
+        "supersededBy": null,
+        "target": {
+          "attachmentId": "att_web",
+          "headRevision": "cccccccccccccccccccccccccccccccccccccccc",
+          "projectId": "prj_web",
+          "pullRequest": 1,
+          "repository": {
+            "host": "demo.local",
+            "providerKind": "bitbucket_dc",
+            "repositoryKey": "DEMO/sample"
+          },
+          "schemaVersion": 1
+        },
+        "targetId": "tgt_72642776eebf8dd967b0fd86"
+      },
+      {
+        "artifactKind": "comparison_comment",
+        "behaviorRevision": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "conclusion": "neutral",
+        "idempotencyKey": "pubk_3fbc96782c29bc1de5eadc16a70981cdaf41a6ef",
+        "payloadDigest": "d637f650c1f0554192b9bfac0d9bb48cee48df925cb586ef3a831e2513badaf8",
+        "projectId": "prj_web",
+        "providerObject": null,
+        "refusal": "writes_disabled",
+        "schemaVersion": 1,
+        "semanticComparisonId": "cmpset_da779e29753ebd1e7e4771d9",
+        "state": "refused",
+        "supersededBy": null,
+        "target": {
+          "attachmentId": "att_web",
+          "headRevision": "cccccccccccccccccccccccccccccccccccccccc",
+          "projectId": "prj_web",
+          "pullRequest": 1,
+          "repository": {
+            "host": "demo.local",
+            "providerKind": "bitbucket_dc",
+            "repositoryKey": "DEMO/sample"
+          },
+          "schemaVersion": 1
+        },
+        "targetId": "tgt_72642776eebf8dd967b0fd86"
+      }
+    ]
+  },
+  "reconciliations": [
+    {
+      "candidates": [
+        {
+          "advisory": false,
+          "analyzed": [
+            {
+              "behaviorId": "behavior_fresh_rename",
+              "comparisonItemId": "impact_fresh_rename",
+              "revision": "d4fd259848e6c8bd9ec072ec9b76578c9d8583afb48b81985cc0bfa8d849cf1f"
+            }
+          ],
+          "candidateId": "cand_21af09ce9846160251111df8",
+          "confidence": 65,
+          "kind": "rename",
+          "persistent": [
+            {
+              "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+              "revision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456"
+            }
+          ],
+          "rationaleCodes": [
+            "title_similar",
+            "structure_similar",
+            "source_path_overlap"
+          ],
+          "status": "ambiguous",
+          "stepMatches": []
+        }
+      ],
+      "reconciliation": {
+        "attachmentId": "att_web",
+        "candidateSetDigest": "75ac5f3f74cea2089fa325bd29265dac984d5590297dddbda42781fded8ee838",
+        "candidates": [
+          {
+            "advisory": false,
+            "analyzed": [
+              {
+                "behaviorId": "behavior_fresh_rename",
+                "comparisonItemId": "impact_fresh_rename",
+                "revision": "d4fd259848e6c8bd9ec072ec9b76578c9d8583afb48b81985cc0bfa8d849cf1f"
+              }
+            ],
+            "candidateId": "cand_21af09ce9846160251111df8",
+            "confidence": 65,
+            "kind": "rename",
+            "persistent": [
+              {
+                "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+                "revision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456"
+              }
+            ],
+            "rationaleCodes": [
+              "title_similar",
+              "structure_similar",
+              "source_path_overlap"
+            ],
+            "status": "ambiguous",
+            "stepMatches": []
+          }
+        ],
+        "comparisonContentSha": "e9730eedd8ab9000e9ae57eab8da18c9a541066522aec238163d9f37cffdcdf1",
+        "coverageDigest": null,
+        "projectId": "prj_web",
+        "reconciliationId": "rec_e730e5263f9bbb943495fbf0",
+        "runId": "run-synthetic",
+        "schemaVersion": 1
+      },
+      "resolutions": []
+    }
+  ],
+  "resolution": {
+    "promotion": {
+      "actor": {
+        "operatorId": "operator.alice",
+        "surface": "api"
+      },
+      "attachmentId": "att_web",
+      "behaviorRevision": "fefd303006e2fcec4de56b92d73b877a8fcc7c25e4c8319bfc270eb146757dfa",
+      "comparisonContentSha": "e9730eedd8ab9000e9ae57eab8da18c9a541066522aec238163d9f37cffdcdf1",
+      "comparisonItemId": "impact_fresh_rename",
+      "comparisonStatus": "complete",
+      "coverageDigest": null,
+      "createdBehavior": false,
+      "evidenceRefs": [],
+      "parentRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+      "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+      "projectId": "prj_web",
+      "promotionId": "prm_6d784eb73ddb43c9845c6d25",
+      "rationale": "Renamed",
+      "resolutionId": "res_7eed7f5432bd423bb4a67c21",
+      "runId": "run-synthetic",
+      "runWithdrawn": false,
+      "schemaVersion": 1,
+      "seeding": "unseeded",
+      "side": "after",
+      "sourceBehaviorId": "behavior_fresh_rename",
+      "sourceBehaviorRevision": "d4fd259848e6c8bd9ec072ec9b76578c9d8583afb48b81985cc0bfa8d849cf1f",
+      "targetPointer": "current"
+    },
+    "resolution": {
+      "actor": {
+        "operatorId": "operator.alice",
+        "surface": "api"
+      },
+      "candidateId": "cand_21af09ce9846160251111df8",
+      "decision": "accept_candidate",
+      "promotionId": "prm_6d784eb73ddb43c9845c6d25",
+      "rationale": "Renamed",
+      "rationaleCodes": [],
+      "reconciliationId": "rec_e730e5263f9bbb943495fbf0",
+      "resolutionId": "res_7eed7f5432bd423bb4a67c21",
+      "schemaVersion": 1,
+      "transactionId": null
+    }
+  },
+  "revision": {
+    "actor": {
+      "operatorId": "operator.alice",
+      "surface": "api"
+    },
+    "behaviorRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+    "body": {
+      "abstractionLevel": null,
+      "assumptions": [],
+      "body": [
+        {
+          "acceptanceCriteria": [],
+          "confidence": "high",
+          "id": "step_d0897db47ff542f603af8bd3",
+          "intent": null,
+          "invariants": [],
+          "sourceRefs": [
+            {
+              "endLine": 4,
+              "note": null,
+              "repoRelativePath": "src/service.ts",
+              "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "role": "implementation",
+              "startLine": 4,
+              "symbol": null
+            }
+          ],
+          "title": "Return original total",
+          "type": "action"
+        }
+      ],
+      "description": "Return the total exposed by the service.",
+      "id": "behavior_1efb34a0d12ec63bbbeb9db9",
+      "revision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+      "schemaVersion": 1,
+      "title": "Calculate total",
+      "unresolvedQuestions": []
+    },
+    "bodyDigest": "a33ecf10a4659b30be957fe31e2d9f0a729e67e16756c767ca2005ec887d8276",
+    "evidenceRefs": [
+      {
+        "availability": "available",
+        "digest": "e53002c0bedaf0e3751b50cfac375bf19b1cadcfbd996061e65cd2bb23dc4508",
+        "kind": "claim_assessment",
+        "recordId": "asm_e09773516d60b5163a79685d",
+        "runId": null,
+        "status": "inconclusive"
+      },
+      {
+        "availability": "available",
+        "digest": "321d96b3dd62ba75129bbf0162237a2cb8cdaa93490909b0240b7ee85b1051dc",
+        "kind": "gate_decision",
+        "recordId": "gate_419a24b1085bcd76b145da8e",
+        "runId": null,
+        "status": "policy_denied"
+      },
+      {
+        "availability": "available",
+        "digest": "bd91097370151a40fbf60216d791bef3c98a98e3ee24d8e0e297097f3193226d",
+        "kind": "gate_decision",
+        "recordId": "gate_472dd7588c6a40d5365c7bf7",
+        "runId": null,
+        "status": "policy_denied"
+      },
+      {
+        "availability": "available",
+        "digest": "87ec0433a8bca56bab1c2cbd4d012de90eda1ca6f5cc6c4be5b95a10a6383478",
+        "kind": "verification_evidence",
+        "recordId": "evd_32b2119e2d795559c0947eef",
+        "runId": null,
+        "status": "policy_denied"
+      },
+      {
+        "availability": "available",
+        "digest": "3a912530fa3d40df4f279f1b482817728aebd5f6aa4959805167a4e4a3f54ed5",
+        "kind": "verification_evidence",
+        "recordId": "evd_b495662540c9512620956dea",
+        "runId": null,
+        "status": "policy_denied"
+      }
+    ],
+    "exceptional": false,
+    "origin": "promotion",
+    "parentRevisions": [],
+    "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+    "projectId": "prj_web",
+    "promotionId": "prm_web",
+    "schemaVersion": 1,
+    "sourceComparisonSha": "8c3ae5f03625e6332b54b6cbdd9faaaf51d45780bae840e00bd32b8c78f3ab02",
+    "sourceGitRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "transactionId": null
+  },
+  "staleRejection": {
+    "outcome": {
+      "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+      "diff": null,
+      "exceptional": false,
+      "pointerVersion": null,
+      "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+      "rejectionCode": "stale_base",
+      "rejectionDetail": null,
+      "resultingRevision": null,
+      "schemaVersion": 1,
+      "status": "rejected",
+      "targetPointer": "desired",
+      "transactionDigest": "a27f0a772c25621348ec584d58ab738dc04871b109c030f195cf652add0cbc9b",
+      "transactionId": "tx_web_stale"
+    }
+  },
+  "undo": {
+    "exact": true,
+    "transaction": {
+      "baseRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+      "commands": [
+        {
+          "commandId": "undo-tx_web-1",
+          "confidence": null,
+          "evidence": [],
+          "patch": {
+            "stepType": "action",
+            "title": "Return original total"
+          },
+          "reason": null,
+          "stepId": "step_d0897db47ff542f603af8bd3",
+          "type": "update_step"
+        }
+      ],
+      "rationale": "Undo of transaction tx_web",
+      "targetPointer": "desired",
+      "transactionId": "tx_fb80685984bd428c8ec4f703"
+    }
+  },
+  "validate": {
+    "outcome": {
+      "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+      "diff": {
+        "baseRevision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+        "behaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+        "changes": [
+          {
+            "fields": [
+              {
+                "after": "Return the stored total",
+                "before": "Return original total",
+                "field": "title"
+              }
+            ],
+            "stepId": "step_d0897db47ff542f603af8bd3",
+            "summary": "Changed step step_d0897db47ff542f603af8bd3 fields: title.",
+            "type": "step_changed"
+          }
+        ],
+        "status": "modified",
+        "targetRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146"
+      },
+      "exceptional": false,
+      "pointerVersion": null,
+      "projectBehaviorId": "behavior_1efb34a0d12ec63bbbeb9db9",
+      "rejectionCode": null,
+      "rejectionDetail": null,
+      "resultingRevision": "0046c2ebf187727d08573139ce18abbcab9e441b3ac4fa213d13c6fa1e38a146",
+      "schemaVersion": 1,
+      "status": "valid",
+      "targetPointer": "desired",
+      "transactionDigest": "fec95b900872515a82fb227510f75c529d8b6463345452e481c77539f407e16b",
+      "transactionId": "tx_web"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[project]
+name = "speccircuit-pr-review"
+version = "0.0.1"
+description = "Vertical #1: PR-review flow definition, skills, and port bindings"
+license = "Apache-2.0"
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+]
+requires-python = ">=3.12"
+dependencies = [
+    "speccircuit-core",
+    "speccircuit-verification",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/speccircuit_pr_review"]
+
+[tool.uv.sources]
+speccircuit-core = { workspace = true }
+speccircuit-verification = { workspace = true }

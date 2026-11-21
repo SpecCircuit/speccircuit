@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "imageReference": "localhost/speccircuit-verification",
+  "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "baseImageReference": "docker.io/library/python",
+  "baseImageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "debianSnapshot": null,
+  "toolchain": [
+    {"name": "python", "version": "3.12"},
+    {"name": "pytest", "version": "8.3.4"},
+    {"name": "node", "version": "24.21.0"}
+  ],
+  "builtAt": null,
+  "sbomDigest": null,
+  "scanSummary": null,
+  "owner": "unassigned: record the image owner before the first production build",
+  "patchContact": "unassigned: record the patch contact before the first production build",
+  "pinned": false
+}

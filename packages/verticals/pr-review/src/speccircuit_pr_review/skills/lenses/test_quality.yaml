@@ -1,0 +1,42 @@
+name: test_quality
+focus: >-
+  The change adds or edits tests. A test reads as proof of what its name says, so a weak
+  one hides the defect it was written for: it passes while the behavior it names is
+  broken, and the review then counts it as coverage. Do these checks for each test the
+  pull request adds or changes, reading the code under test and every shared helper,
+  stub, and fixture the test relies on, even in unchanged files.
+checklist:
+  - >-
+    Assertions prove the named outcome. Read the test's name or description, then its
+    assertions. An assertion on an intermediate signal (a flag set, a function or mock
+    called, a query invalidated, an action dispatched, a state "loading") can hold while
+    the outcome the name claims fails. "Refetches the report" needs an assertion that the
+    report was requested again and its new data reached the caller, not only that it was
+    invalidated. When the assertion is a proxy, report it and name the outcome assertion
+    that is missing.
+  - >-
+    Fixtures model the claimed path. Open the stubs, mock handlers, and shared fixtures
+    the test uses, including ones defined in another file or a beforeEach. A "success"
+    test whose shared stub returns a failed, empty, or error payload never exercises the
+    success path; a "retries" test whose stub succeeds first time never retries. Name the
+    stub and the payload it actually returns.
+  - >-
+    Would it fail with the feature broken? Pick the line in the code under test that
+    implements the behavior the test names, and delete or invert it in your head. If the
+    test would still pass, it does not guard that behavior: report it, naming that line.
+    Do the same for the bug a fix test is meant to pin: on the code before the fix, would
+    this test have failed?
+  - >-
+    The subject is observed, not only set up. A hook, query, observer, subscription, or
+    component that is created but never rendered, mounted, subscribed, or awaited does no
+    work, so assertions about its effects pass vacuously or test the setup. Check that the
+    test drives the subject to the state it asserts on.
+  - >-
+    Timers and async. Waits and fake-timer advances must be long enough for the asserted
+    state to occur (compare with the interval or delay in the code under test). "Never
+    happens" needs the absence asserted across a window at least one full interval long,
+    not after a single tick or microtask flush.
+  - >-
+    Passing tests are not a verdict. Never call code clean or a finding refuted because a
+    test covers it until the checks above hold for that test; a test that fails them is
+    itself a finding (category missing_tests), anchored to its changed line.

@@ -1,0 +1,15 @@
+behavior_history_text_v1
+project=prj_parity behavior=behavior_1efb34a0d12ec63bbbeb9db9 attachment=att_parity retired=false
+title="Calculate total"
+pointer current revision=fefd303006e2fcec4de56b92d73b877a8fcc7c25e4c8319bfc270eb146757dfa version=2
+pointer desired revision=f7998bff704d5f4605f64aab3567692cf1e1e66aee2a7c38d8e69fd44c6515f9 version=1
+revisions:
+  [1] 138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456 origin=promotion parents=- actor=operator.alice/api promotion=prm_parity transaction=- exceptional=false evidence=5(available=5,withdrawn=0)
+  [2] f7998bff704d5f4605f64aab3567692cf1e1e66aee2a7c38d8e69fd44c6515f9 origin=correction parents=138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456 actor=operator.alice/drakon promotion=- transaction=tx_parity exceptional=false evidence=0(available=0,withdrawn=0)
+  [3] fefd303006e2fcec4de56b92d73b877a8fcc7c25e4c8319bfc270eb146757dfa origin=promotion parents=138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456 actor=operator.alice/api promotion=prm_parity_resolution transaction=- exceptional=false evidence=0(available=0,withdrawn=0)
+pointer_moves:
+  current v1 -> 138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456 reason=promotion actor=operator.alice/api cause=prm_parity
+  desired v1 -> f7998bff704d5f4605f64aab3567692cf1e1e66aee2a7c38d8e69fd44c6515f9 reason=transaction actor=operator.alice/drakon cause=tx_parity
+  current v2 -> fefd303006e2fcec4de56b92d73b877a8fcc7c25e4c8319bfc270eb146757dfa reason=promotion actor=operator.alice/api cause=prm_parity_resolution
+transactions:
+  tx_parity status=applied pointer=desired base=138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456 result=f7998bff704d5f4605f64aab3567692cf1e1e66aee2a7c38d8e69fd44c6515f9 origin=drakon actor=operator.alice/drakon commands=3 code=-

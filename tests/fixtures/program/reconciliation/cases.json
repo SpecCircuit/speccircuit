@@ -1,0 +1,110 @@
+{
+  "description": "Seeded reconciliation cases. Persistent behaviors are promoted history; analyzed behaviors are one review's comparison items (after side, head revision). Expected lists every candidate kind and status the matcher must produce.",
+  "cases": {
+    "exact": {
+      "persistent": [
+        {"id": "behavior_pay", "title": "Process payment", "body": [
+          {"type": "action", "id": "s_validate", "title": "Validate payment", "sourceRefs": [{"repoRelativePath": "src/payment.py", "revision": "cccccccccccccccccccccccccccccccccccccccc", "role": "implementation", "symbol": "pay"}]},
+          {"type": "outcome", "id": "s_done", "title": "Return receipt"}
+        ]}
+      ],
+      "analyzed": [
+        {"itemId": "impact_exact", "after": {"id": "behavior_pay", "title": "Process payment", "body": [
+          {"type": "action", "id": "s_validate", "title": "Validate card payment", "sourceRefs": [{"repoRelativePath": "src/payment.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "pay"}]},
+          {"type": "outcome", "id": "s_done", "title": "Return receipt"}
+        ]}}
+      ],
+      "expected": [{"kind": "exact", "status": "reconciled"}]
+    },
+    "rename": {
+      "persistent": [
+        {"id": "behavior_pay", "title": "Process payment", "body": [
+          {"type": "action", "id": "s_validate", "title": "Validate payment", "sourceRefs": [{"repoRelativePath": "src/payment.py", "revision": "cccccccccccccccccccccccccccccccccccccccc", "role": "implementation", "symbol": "pay"}]},
+          {"type": "outcome", "id": "s_done", "title": "Return receipt"}
+        ]}
+      ],
+      "analyzed": [
+        {"itemId": "impact_rename", "after": {"id": "behavior_fresh_rename", "title": "Process card payment", "body": [
+          {"type": "action", "id": "t_validate", "title": "Validate card", "sourceRefs": [{"repoRelativePath": "src/payment.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "pay"}]},
+          {"type": "outcome", "id": "t_done", "title": "Return receipt"}
+        ]}}
+      ],
+      "expected": [{"kind": "rename", "status": "ambiguous"}]
+    },
+    "split": {
+      "persistent": [
+        {"id": "behavior_checkout", "title": "Checkout order", "body": [
+          {"type": "action", "id": "s_check", "title": "Validate and charge order", "sourceRefs": [{"repoRelativePath": "src/checkout.py", "revision": "cccccccccccccccccccccccccccccccccccccccc", "role": "implementation", "symbol": "checkout"}]}
+        ]}
+      ],
+      "analyzed": [
+        {"itemId": "impact_split_a", "after": {"id": "behavior_fresh_split_a", "title": "Checkout order validation", "body": [
+          {"type": "action", "id": "a_validate", "title": "Validate order", "sourceRefs": [{"repoRelativePath": "src/checkout.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "checkout"}]}
+        ]}},
+        {"itemId": "impact_split_b", "after": {"id": "behavior_fresh_split_b", "title": "Checkout order payment", "body": [
+          {"type": "action", "id": "b_charge", "title": "Charge order", "sourceRefs": [{"repoRelativePath": "src/checkout.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "checkout"}]}
+        ]}}
+      ],
+      "expected": [{"kind": "split", "status": "ambiguous"}]
+    },
+    "merge": {
+      "persistent": [
+        {"id": "behavior_validate", "title": "Validate order", "body": [
+          {"type": "action", "id": "v_check", "title": "Check order fields", "sourceRefs": [{"repoRelativePath": "src/order.py", "revision": "cccccccccccccccccccccccccccccccccccccccc", "role": "implementation", "symbol": "validate"}]}
+        ]},
+        {"id": "behavior_charge", "title": "Charge order", "body": [
+          {"type": "action", "id": "c_charge", "title": "Charge the card", "sourceRefs": [{"repoRelativePath": "src/order.py", "revision": "cccccccccccccccccccccccccccccccccccccccc", "role": "implementation", "symbol": "charge"}]}
+        ]}
+      ],
+      "analyzed": [
+        {"itemId": "impact_merge", "after": {"id": "behavior_fresh_merge", "title": "Validate and charge order", "body": [
+          {"type": "action", "id": "m_check", "title": "Check order fields", "sourceRefs": [{"repoRelativePath": "src/order.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "validate"}]},
+          {"type": "action", "id": "m_charge", "title": "Charge the card", "sourceRefs": [{"repoRelativePath": "src/order.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "charge"}]}
+        ]}}
+      ],
+      "expected": [{"kind": "merge", "status": "ambiguous"}]
+    },
+    "collision": {
+      "persistent": [
+        {"id": "behavior_pay", "title": "Process payment", "body": [
+          {"type": "action", "id": "s_validate", "title": "Validate payment", "sourceRefs": [{"repoRelativePath": "src/payment.py", "revision": "cccccccccccccccccccccccccccccccccccccccc", "role": "implementation", "symbol": "pay"}]}
+        ]}
+      ],
+      "analyzed": [
+        {"itemId": "impact_collision", "after": {"id": "behavior_pay", "title": "Export audit log", "body": [
+          {"type": "action", "id": "x_export", "title": "Write audit rows", "sourceRefs": [{"repoRelativePath": "src/audit.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "export"}]}
+        ]}}
+      ],
+      "expected": [{"kind": "collision", "status": "ambiguous"}]
+    },
+    "missing_id": {
+      "persistent": [
+        {"id": "behavior_pay", "title": "Process payment", "body": [
+          {"type": "action", "id": "s_validate", "title": "Validate payment", "sourceRefs": [{"repoRelativePath": "src/payment.py", "revision": "cccccccccccccccccccccccccccccccccccccccc", "role": "implementation", "symbol": "pay"}]},
+          {"type": "outcome", "id": "s_done", "title": "Return receipt"}
+        ]}
+      ],
+      "analyzed": [
+        {"itemId": "impact_missing_id", "after": {"id": "behavior_fresh_unseeded", "title": "Process payment", "body": [
+          {"type": "action", "id": "u_validate", "title": "Validate payment", "sourceRefs": [{"repoRelativePath": "src/payment.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "pay"}]},
+          {"type": "outcome", "id": "u_done", "title": "Return receipt"}
+        ]}}
+      ],
+      "expected": [{"kind": "rename", "status": "ambiguous", "codes": ["title_identical"]}]
+    },
+    "missing": {
+      "persistent": [
+        {"id": "behavior_refund", "title": "Refund payment", "body": [
+          {"type": "action", "id": "r_refund", "title": "Issue refund", "sourceRefs": [{"repoRelativePath": "src/refund.py", "revision": "cccccccccccccccccccccccccccccccccccccccc", "role": "implementation", "symbol": "refund"}]}
+        ]}
+      ],
+      "analyzed": [
+        {"itemId": "impact_unrelated", "after": {"id": "behavior_fresh_export", "title": "Export audit log", "body": [
+          {"type": "action", "id": "e_export", "title": "Write audit rows", "sourceRefs": [{"repoRelativePath": "src/audit.py", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "implementation", "symbol": "export"}]}
+        ]}}
+      ],
+      "coveragePaths": ["src/audit.py", "src/refund.py"],
+      "expected": [{"kind": "missing", "status": "ambiguous"}, {"kind": "new", "status": "ambiguous"}]
+    }
+  }
+}

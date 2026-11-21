@@ -1,0 +1,62 @@
+name: i18n
+focus: >-
+  The change adds or edits text a user reads, or code that formats, translates, or
+  composes it. Translation defects are invisible in English: the English build reads
+  fine while every other locale shows an untranslated word, a sentence in the wrong
+  grammatical case, or a broken plural. Find the repository's translation function and
+  catalog files first (grep_repo for the call the surrounding code uses, such as intl(,
+  t(, formatMessage, gettext), and check each item against them, opening every locale
+  file the repository ships, not only the English one.
+checklist:
+  - >-
+    Hardcoded user-facing text. A literal a user reads, passed where no translation
+    happens: labels, titles, headers, placeholders, tooltips, toasts, error messages, and
+    the label fields of third-party configuration objects (data-grid tool panels and
+    column headers, chart legends, editor menus, such as labelDefault, headerName,
+    displayName). Grep how sibling code passes the same option; a getter or function that
+    returns the translated string is the usual way. Report each literal with the
+    translation call the repository already uses for its neighbors.
+  - >-
+    Composed fragments. A value formatted by one API (Intl.DurationFormat,
+    Intl.NumberFormat, Intl.ListFormat, a date formatter) or one translated fragment
+    inserted into another translated template ("{duration} ago", "{count} {unit}") must
+    agree in case, plural, and gender, which inflected languages (German, Russian, Polish,
+    Finnish) require: "vor 3 Tage" instead of "vor 3 Tagen", "1 минута назад" instead of
+    "1 минуту назад". Look for an API that produces the whole phrase (Intl.RelativeTimeFormat
+    for "ago" and "in", an ICU plural or select message taking the number as an argument),
+    and name it. Check the actual translated templates in each catalog, not the English
+    key alone.
+  - >-
+    Plurals and concatenation. Sentences assembled with +, template literals, or join from
+    translated pieces, and English-only plural logic (count === 1 ? 'item' : 'items', an
+    added "s") break word order and plural forms elsewhere; languages have zero, one, few,
+    many, and other forms. The message must be one catalog entry with its variables as
+    arguments.
+  - >-
+    Catalog completeness and placeholders. Every new key exists in every locale catalog the
+    repository ships (or in the file its fallback and checker read), each translation keeps
+    the same placeholder names as the source string, and keys a change stops using are
+    removed or still read somewhere. A key looked up with a computed name must have a
+    catalog entry for every value the computation can produce.
+  - >-
+    Labels derived from data. When an accessible name, title, tooltip, or alt text is
+    computed from a value (an icon name, a status, an enum, an event code) through a lookup
+    or switch, a change to that value, its lookup, or the fallback can turn a translated
+    label into an untranslated or wrong one in every locale. Open the lookup and check the
+    changed values still hit a translated case, that the fallback is translated or
+    deliberately raw, and that sites passing an explicit label keep it.
+  - >-
+    Locale and time zone. Dates, numbers, currencies, and sorting must use the reader's
+    locale and the repository's chosen time zone: toLocaleString() or localeCompare with no
+    locale argument, hardcoded format strings, and manual padding or separators ignore it.
+    Check the format the change uses against the formatter the repository provides.
+  - >-
+    Live and growing text. Text that updates on a timer (relative "ago" times, countdowns)
+    at seconds precision re-renders and is re-announced by screen readers every tick, and
+    long-form durations ("3 days, 4 hours, 12 minutes, 5 seconds") grow without bound.
+    Translated strings often run much longer than English, so check fixed widths,
+    truncation, and single-line layouts the new text sits in.
+  - >-
+    Runtime support. Newer Intl APIs (Intl.DurationFormat, Intl.Segmenter, some
+    NumberFormat options) are missing from older browsers and runtimes. Check the
+    repository's supported browser list, polyfills, or a guard before relying on one.

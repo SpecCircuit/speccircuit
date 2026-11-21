@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "profileId": "pilot.python",
+  "version": 1,
+  "title": "Pilot Python repository profile (internal, explicitly approved repositories only)",
+  "approvedRepositories": [
+    "speccircuit/fixtures",
+    "speccircuit/pilot-python"
+  ],
+  "environment": {
+    "adapter": "podman-rootless",
+    "platform": "linux-amd64",
+    "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "toolchainVersion": "speccircuit-verification-image unpinned placeholder; VK6 records the built digest",
+    "networkMode": "none"
+  },
+  "limits": {
+    "wallTimeSeconds": 900,
+    "cpuSeconds": 1200,
+    "memoryBytes": 2147483648,
+    "maxPids": 512,
+    "writableBytes": 2147483648,
+    "outputBytes": 4194304,
+    "maxArtifactCount": 64,
+    "maxArtifactBytes": 67108864
+  },
+  "templates": [
+    {
+      "templateId": "python.compileall",
+      "version": 1,
+      "title": "Byte-compile every Python module (static syntax check)",
+      "kind": "static",
+      "evidenceKind": "exit_code",
+      "argv": ["python3", "-m", "compileall", "-q", "."],
+      "parameters": [],
+      "expectedReports": [],
+      "timeoutSeconds": 300,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    },
+    {
+      "templateId": "python.pytest",
+      "version": 1,
+      "title": "Run the repository pytest suite with a JUnit report",
+      "kind": "regression",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "python3", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+        "--junitxml=.speccircuit-verification/junit-pytest.xml"
+      ],
+      "parameters": [],
+      "expectedReports": [
+        {"kind": "junit_xml", "path": ".speccircuit-verification/junit-pytest.xml", "required": true}
+      ],
+      "timeoutSeconds": 900,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    },
+    {
+      "templateId": "python.pytest.reproduce",
+      "version": 1,
+      "title": "Run one existing pytest target as a defect reproduction",
+      "kind": "reproduction",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "python3", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+        "--junitxml=.speccircuit-verification/junit-reproduce.xml", "{test_target}"
+      ],
+      "parameters": [
+        {
+          "name": "test_target",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,511}(?:::[A-Za-z0-9_\\[\\]:.,=-]{1,256})?$",
+          "maxLength": 768
+        }
+      ],
+      "expectedReports": [
+        {"kind": "junit_xml", "path": ".speccircuit-verification/junit-reproduce.xml", "required": true}
+      ],
+      "timeoutSeconds": 600,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    },
+    {
+      "templateId": "node.test",
+      "version": 1,
+      "title": "Run the Node.js built-in test runner with a JUnit report",
+      "kind": "regression",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node", "--test", "--test-reporter=junit",
+        "--test-reporter-destination=.speccircuit-verification/junit-node.xml"
+      ],
+      "parameters": [
+        {"name": "directory", "type": "relative_path", "required": false}
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {"kind": "junit_xml", "path": ".speccircuit-verification/junit-node.xml", "required": true}
+      ],
+      "timeoutSeconds": 600,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    }
+  ],
+  "defaultChecks": [
+    {"templateId": "python.compileall", "parameters": []}
+  ]
+}

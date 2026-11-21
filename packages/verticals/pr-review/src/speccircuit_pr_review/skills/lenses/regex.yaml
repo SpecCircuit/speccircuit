@@ -1,0 +1,50 @@
+name: regex
+focus: >-
+  The change adds or edits a regular expression, or code that builds one. A regex is
+  usually read against the input its author had in mind, and its defects show on the
+  inputs nobody tried: a near miss that backtracks for minutes, a stateful global regex
+  that alternates true and false, a user string with a special character. Judge each one
+  against every input the code accepts. For a shared component, utility, or exported
+  function that is any string a caller can pass, not only what today's caller passes, so
+  "correct for today's well-formed input" is not a clean verdict. You cannot run the
+  regex, so reason about the engine's behavior step by step and write the timing check
+  that would confirm it in reproduction.
+checklist:
+  - >-
+    Catastrophic backtracking. Under an unbounded quantifier (*, +, {n,}), look for
+    alternatives that can start with the same character (\\u.... and \\. both start with a
+    backslash), a body that is itself one unbounded quantifier ((a+)+, (\w+\s?)*), and
+    adjacent unbounded quantifiers that can consume the same characters with only
+    optional items between them (\d+\.?\d+, \s*\s*). Each shape is slow only when matching
+    can fail after it, so name the input: an unterminated string, a run of the shared
+    character followed by a character nothing accepts. Each extra repetition doubles the
+    time for the exponential shapes. Fix by making the alternatives disjoint, removing the
+    inner quantifier, bounding the repetition, or replacing the regex with a scanner.
+    When a static regex screen is listed in the prompt, resolve every entry it lists.
+  - >-
+    Who supplies the input. Trace where the matched string comes from: user text, URL and
+    query parameters, file contents, server or third-party responses, or a public prop of
+    a shared component. Input the code does not produce itself needs the backtracking
+    check above and a length bound before the regex runs.
+  - >-
+    Global and sticky state. A regex with the g or y flag keeps lastIndex between calls,
+    so a module-level or reused instance used with test() or exec() skips matches and
+    alternates true and false across calls. matchAll and replaceAll require the g flag,
+    and String.replace with a string pattern replaces only the first occurrence.
+  - >-
+    Escaping and anchors. A value interpolated into new RegExp() or a Python pattern needs
+    escaping (escapeRegExp, re.escape), or its ., *, +, ?, (, [, and | change the meaning.
+    A validator without ^ and $ (or \A and \Z) accepts any string that merely contains a
+    match, and alternation binds looser than anchors, so ^a|b$ is (^a)|(b$). An unescaped
+    . in a host name, file extension, or version string matches any character.
+  - >-
+    Unicode and flags. Without the u flag JavaScript treats astral characters as two
+    surrogate halves, so . and character classes split emoji. \w, \b, and case-insensitive
+    matching cover ASCII only in JavaScript but all of Unicode in Python 3 str patterns,
+    and \d in Python matches non-ASCII digits. With the m flag, ^ and $ match at every line.
+  - >-
+    Edge inputs and leftovers. Walk the empty string, a single character, a trailing
+    backslash, an unterminated quote or bracket, a newline, and a very long input through
+    the code that consumes the matches. A tokenizer or parser built on matchAll or exec
+    must not silently drop or duplicate the text between matches; check the result still
+    covers the whole input.

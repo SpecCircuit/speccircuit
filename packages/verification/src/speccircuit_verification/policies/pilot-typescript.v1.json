@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "policyId": "pilot.typescript",
+  "version": 1,
+  "title": "Pilot TypeScript policy: no network, no credentials, reviewer-proposed reproductions only",
+  "deniedCapabilities": ["credentials", "host_filesystem", "network_egress"],
+  "maxChecksPerRequest": 16,
+  "requirements": [],
+  "publication": {
+    "requiredRequirementIds": [],
+    "blockOnSupportedDefectMinSeverity": "high"
+  }
+}

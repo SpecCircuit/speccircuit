@@ -1,0 +1,40 @@
+semantic_comparison_text_v1
+comparison=cmp_ca5e15ed59766234c5cf972b8464bd75 kind=current_vs_desired project=prj_parity behavior=behavior_1efb34a0d12ec63bbbeb9db9
+left=fefd303006e2fcec4de56b92d73b877a8fcc7c25e4c8319bfc270eb146757dfa
+right=f7998bff704d5f4605f64aab3567692cf1e1e66aee2a7c38d8e69fd44c6515f9
+algorithm=diff_behavior_v1+drakon_text_v1 status=modified changes=4
+coverage=- ambiguity=0 evidence=0
+---
+DRAKON semantic diff
+format=drakon_text_v1
+behavior_id=behavior_1efb34a0d12ec63bbbeb9db9
+status=modified
+before:
+  [~] DRAKON behavior behavior_1efb34a0d12ec63bbbeb9db9
+  format=drakon_text_v1
+  revision=fefd303006e2fcec4de56b92d73b877a8fcc7c25e4c8319bfc270eb146757dfa
+  title="Calculate total for orders"
+  description="Return the total exposed by the service."
+  abstraction_level=null
+  assumptions=[]
+  unresolved_questions=[]
+  body:
+    [-] action step_fresh_return title="Return original total"
+after:
+  [~] DRAKON behavior behavior_1efb34a0d12ec63bbbeb9db9
+  format=drakon_text_v1
+  revision=f7998bff704d5f4605f64aab3567692cf1e1e66aee2a7c38d8e69fd44c6515f9
+  title="Calculate order total"
+  description="Return the total exposed by the service."
+  abstraction_level=null
+  assumptions=[]
+  unresolved_questions=[]
+  body:
+    [+] action step_d0897db47ff542f603af8bd3 title="Return the stored total"
+    [+] outcome step_f2dac825b63610e91c8abdd1 title="Report the total"
+      outcome_kind="return"
+changes:
+  {"fields":[{"after":"Calculate order total","before":"Calculate total for orders","field":"title"}],"summary":"Changed behavior fields: title.","type":"behavior_changed"}
+  {"index":0,"location":{"kind":"behavior_body"},"stepId":"step_fresh_return","summary":"Removed 'Return original total' from behavior body.","type":"step_removed"}
+  {"index":0,"location":{"kind":"behavior_body"},"stepId":"step_d0897db47ff542f603af8bd3","summary":"Added 'Return the stored total' to behavior body.","type":"step_added"}
+  {"index":1,"location":{"kind":"behavior_body"},"stepId":"step_f2dac825b63610e91c8abdd1","summary":"Added 'Report the total' to behavior body.","type":"step_added"}

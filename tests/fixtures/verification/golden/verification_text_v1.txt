@@ -1,0 +1,76 @@
+DRAKON verification
+format=drakon_verification_text_v1
+behavior_id=behavior_payment
+revision=d76a7729431d0be67867bc798a20f72879ce72b882f29b784c6b678d7744241d
+request_id="req-1"
+authority=evidence_only
+tree:
+  [ ] DRAKON behavior behavior_payment
+  format=drakon_text_v1
+  revision=d76a7729431d0be67867bc798a20f72879ce72b882f29b784c6b678d7744241d
+  title="Process payment"
+  description="Charge once and report the result"
+  abstraction_level=null
+  assumptions=[]
+  unresolved_questions=[]
+  body:
+    [ ] action step_start title="Validate payment"
+      verification: states=["check:failed","claim:supported"]
+        check chk-step template=python.pytest.reproduce kind=reproduction status=failed evidence=evd-chk-step
+        claim c1 kind=defect status=supported assessment=asm-c1
+    [ ] decision decision_authorized question="Payment authorized?"
+      yes:
+        verification: states=["check:passed","claim:contradicted"]
+          check chk-yes template=python.pytest.reproduce kind=reproduction status=passed evidence=evd-chk-yes
+          claim c2 kind=defect status=contradicted assessment=asm-c2
+        [ ] loop loop_retry title="Retry transient failures"
+          verification: states=["check:infrastructure_error"]
+            check chk-loop template=python.pytest.reproduce kind=reproduction status=infrastructure_error evidence=evd-chk-loop
+          max_iterations=3
+          body:
+            [ ] call step_charge title="Charge gateway"
+              verification: states=["check:cancelled","evidence:truncated"]
+                check chk-cancelled template=python.pytest.reproduce kind=reproduction status=cancelled flags=["truncated"] evidence=evd-chk-cancelled
+            [ ] outcome step_retry_success title="Continue"
+              outcome_kind="success"
+      no:
+        verification: states=["check:incomplete","evidence:missing"]
+          check chk-no template=python.pytest.reproduce kind=reproduction status=incomplete flags=["missing"] evidence=evd-chk-no
+        [ ] outcome step_denied title="Return failure"
+          outcome_kind="failure"
+    [ ] outcome step_done title="Return receipt"
+      verification: states=["check:policy_denied"]
+        check chk-outcome template=python.pytest.reproduce kind=reproduction status=policy_denied evidence=evd-chk-outcome
+      outcome_kind="return"
+behavior:
+  verification: states=["check:unsupported"]
+    check chk-behavior template=python.pytest.reproduce kind=reproduction status=unsupported evidence=evd-chk-behavior
+general:
+  verification: states=["check:passed","check:queued","check:running","claim:inconclusive"]
+    check chk-queued template=python.pytest.reproduce kind=reproduction status=queued evidence=evd-chk-queued
+    check chk-running template=python.pytest.reproduce kind=reproduction status=running evidence=evd-chk-running
+    check chk-suite template=python.pytest kind=regression status=passed evidence=evd-chk-suite
+    claim c3 kind=defect status=inconclusive assessment=asm-c3
+evidence:
+  {"checkId":"chk-behavior","checkKind":"reproduction","digest":"b37cfc047848b22ff6a101352dfe609e48c764d05971aa07c652eb5a9701f80d","evidenceId":"evd-chk-behavior","missing":false,"status":"unsupported","templateId":"python.pytest.reproduce","truncated":false}
+  {"checkId":"chk-cancelled","checkKind":"reproduction","digest":"54641104faf0eef1bbeec95be6363142dc54e83f82fc697aa46b327edf2db9d2","evidenceId":"evd-chk-cancelled","missing":false,"status":"cancelled","templateId":"python.pytest.reproduce","truncated":true}
+  {"checkId":"chk-loop","checkKind":"reproduction","digest":"d5314b6048449863c78b1ce5fa8ff356cf475e4b741ac768bbba6093283910b4","evidenceId":"evd-chk-loop","missing":false,"status":"infrastructure_error","templateId":"python.pytest.reproduce","truncated":false}
+  {"checkId":"chk-no","checkKind":"reproduction","digest":"7e93a78e7992cd00cc98efae477712f97ed1000f60659f93190df1f1e30797e8","evidenceId":"evd-chk-no","missing":true,"status":"incomplete","templateId":"python.pytest.reproduce","truncated":false}
+  {"checkId":"chk-outcome","checkKind":"reproduction","digest":"e761933a81cae8aafec2e67a6c649f0e0ab04b46ddb7fc17f528b9633bbaf4e5","evidenceId":"evd-chk-outcome","missing":false,"status":"policy_denied","templateId":"python.pytest.reproduce","truncated":false}
+  {"checkId":"chk-queued","checkKind":"reproduction","digest":"b56c2280164b2e9abcf3d788ab52faa5ca9a9acbddd1d15e9df792382de9808f","evidenceId":"evd-chk-queued","missing":false,"status":"queued","templateId":"python.pytest.reproduce","truncated":false}
+  {"checkId":"chk-running","checkKind":"reproduction","digest":"6cd59b345520662cae1c68478d92a17d3ef36b058d6025aa1587bef4f159c3f2","evidenceId":"evd-chk-running","missing":false,"status":"running","templateId":"python.pytest.reproduce","truncated":false}
+  {"checkId":"chk-step","checkKind":"reproduction","digest":"bc200dc51f4bff60bba69a5beed53bdbe454493b7cbb8937563a4d6a8990a93e","evidenceId":"evd-chk-step","missing":false,"status":"failed","templateId":"python.pytest.reproduce","truncated":false}
+  {"checkId":"chk-suite","checkKind":"regression","digest":"bf05c9725b2d1fa96110194dcbd55f1e2df668f4b34bbb5343b5373d744f2a31","evidenceId":"evd-chk-suite","missing":false,"status":"passed","templateId":"python.pytest","truncated":false}
+  {"checkId":"chk-yes","checkKind":"reproduction","digest":"b3e29a7c7894f0ae37b106153b9a4aa3a08dd838e9baabb02034dc66b95ea746","evidenceId":"evd-chk-yes","missing":false,"status":"passed","templateId":"python.pytest.reproduce","truncated":false}
+assessments:
+  {"assessmentId":"asm-c1","claimId":"c1","claimKind":"defect","digest":"dd111f8e9d871250797814d350fc454dfc62385aa76ee30582f4a580b2f6a6fa","status":"supported"}
+  {"assessmentId":"asm-c2","claimId":"c2","claimKind":"defect","digest":"42e694f9c25edc75eb9ce55e71a1c1e19873f3127f606605f891300129f04329","status":"contradicted"}
+  {"assessmentId":"asm-c3","claimId":"c3","claimKind":"defect","digest":"ad0944aedb5e7834a7b6d94977435752f72bbf497eb0e2dbeac92ad64cdc9d25","status":"inconclusive"}
+gates:
+  {"decisionId":"gate-protected_requirement-req-node","digest":"4df09513c2b66a5c444fd611af71606252023e920a2af8ea38fd1c5d999c0048","scopeKey":"protected_requirement:req.node","status":"inconclusive"}
+  {"decisionId":"gate-protected_requirement-req-python-suite","digest":"94e0e3ceb39cde739aed30d97ca5eaefed8455f7e15bf2bbbb619006febaafd1","scopeKey":"protected_requirement:req.python-suite","status":"blocked"}
+  {"decisionId":"gate-protected_requirement-req-static","digest":"ae3934e130a247ece594d40205742911659ab88c5e867be44d1cdd10e56b61bf","scopeKey":"protected_requirement:req.static","status":"requirements_satisfied"}
+  {"decisionId":"gate-publication","digest":"9de612652f379b7f89892969edea2f94378b9afaa46f940aa2206675c4f2c603","scopeKey":"publication","status":"policy_denied"}
+human_decision:
+  {"attentionRequestId":"attn-1","decision":"adjust","requestId":"req-1","runId":"run-1"}
+summary={"checkStatuses":[["cancelled",1],["failed",1],["incomplete",1],["infrastructure_error",1],["passed",2],["policy_denied",1],["queued",1],["running",1],["unsupported",1]],"claimStatuses":[["contradicted",1],["inconclusive",1],["supported",1]],"gateStatuses":[["blocked",1],["inconclusive",1],["policy_denied",1],["requirements_satisfied",1]],"generalRecords":4,"groundedTargets":6,"missingEvidence":1,"truncatedEvidence":1}

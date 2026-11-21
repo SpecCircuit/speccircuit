@@ -1,0 +1,43 @@
+name: data_contract
+focus: >-
+  The change adds a key to a request: a query parameter, a body field, or an option
+  passed to a fetch or client call. A new parameter usually changes what comes back:
+  more rows, rows in a new status, fields missing or null. The defects live in code
+  that reads the result and did not change, often further down the same function or
+  behind a feature flag, so the diff shows only the new key. Before calling the change
+  safe, read every reader of the widened result, including unchanged lines and branches
+  that run only under a flag or setting.
+checklist:
+  - >-
+    What the new parameter brings back. Work out what the response contains with the
+    parameter that it did not before: which rows, in which statuses, with which fields
+    absent, empty, or placeholder. Use the changed schema, types, fixtures, and the
+    renderer the change adds for the new rows. Name that new class of row and use it for
+    every item below.
+  - >-
+    Readers further down the same function. Read the function that sends the request
+    from the request to every return, including the unchanged lines after the parse, and
+    ask what each statement does to a new row: index or position assumptions ([0],
+    .slice(1), "the first row is the latest"), substitution or replacement of rows,
+    sorting, filtering, dedupe, grouping, totals and page counts. Under the list's
+    default sort, decide where the new rows land, then check what touches that position.
+  - >-
+    Flag-gated and mode-gated branches. Find each branch in that function, and in the
+    hook or component that consumes its result, that runs only under a feature flag,
+    tenant setting, demo or mock mode, or environment check (a selector named like
+    is...Enabled, an early return on a setting, a mock import). Open the flag's
+    definition, decide whether it can be on together with the change's own flag, and
+    evaluate the new rows with it on. A branch that hides, replaces, or misreads the new
+    rows is a finding even though it did not change: anchor it to the changed line that
+    added the parameter and name the unchanged line that misbehaves.
+  - >-
+    Parsing and shape. A strict parse of the whole response rejects every row when one
+    new row is missing a required field. Compare the parse schema with what the new rows
+    carry; report a field the schema requires that the new rows may lack, naming the
+    field and the evidence for its absence (a fixture, a type, the backend contract). Do
+    not report it from guesswork when every example of the new row carries the field.
+  - >-
+    Other callers and shared caches. grep_repo the endpoint path and the function name:
+    another caller of the same function now receives the new rows too, and a cache key
+    shared with another view hands them to code that never asked for them. Report each
+    reader that cannot handle them.

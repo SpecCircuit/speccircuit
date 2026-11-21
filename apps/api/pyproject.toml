@@ -1,0 +1,44 @@
+[project]
+name = "speccircuit-api"
+version = "0.0.1"
+description = "FastAPI backend: REST + WebSocket over the platform core"
+license = "Apache-2.0"
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+]
+requires-python = ">=3.12"
+dependencies = [
+    "speccircuit-core",
+    "speccircuit-verification",
+    "speccircuit-program",
+    "speccircuit-adapters",
+    "speccircuit-pr-review",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic-settings>=2.3",
+]
+
+[project.scripts]
+speccircuit-accept-real-providers = "speccircuit_api.acceptance:main"
+speccircuit-db = "speccircuit_api.db_cli:main"
+speccircuit-delete-project = "speccircuit_api.project_deletion:main"
+speccircuit-delete-run = "speccircuit_api.deletion:main"
+speccircuit-eval = "speccircuit_api.eval_cli:main"
+speccircuit-program = "speccircuit_api.program_cli:main"
+speccircuit-review-local = "speccircuit_api.local_review_cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/speccircuit_api"]
+
+[tool.uv.sources]
+speccircuit-core = { workspace = true }
+speccircuit-verification = { workspace = true }
+speccircuit-program = { workspace = true }
+speccircuit-adapters = { workspace = true }
+speccircuit-pr-review = { workspace = true }

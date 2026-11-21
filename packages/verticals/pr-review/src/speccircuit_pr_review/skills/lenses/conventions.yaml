@@ -1,0 +1,23 @@
+name: conventions
+focus: >-
+  The repository's own written rules, listed under "warmed context" as the rule files
+  that apply to this change. A rule that is in your context and broken by an added line
+  is a finding even when the code works; "appears followed" is not a verdict.
+checklist:
+  - >-
+    For each rule file in the warmed context whose scope covers a file in your scope,
+    read that file's added lines against every instruction in the rule, one rule at a
+    time. Do not stop at the first rule that looks satisfied.
+  - >-
+    Comments are code under these rules. Check added comments for length limits, for
+    narrating history or how something was verified ("used to", "confirmed by tracing",
+    "previously"), for naming tickets or callers, and for restating what the code does,
+    whenever a rule addresses comments. Count them: one finding per file, citing two or
+    three representative lines, is better than silence.
+  - >-
+    Report each violation as a conventions finding anchored to the added line, naming
+    the rule's source path and quoting the sentence it breaks. Violations on unchanged
+    lines are not findings.
+  - >-
+    In the summary, list the rule files you checked against your scope and which of
+    them were clean.

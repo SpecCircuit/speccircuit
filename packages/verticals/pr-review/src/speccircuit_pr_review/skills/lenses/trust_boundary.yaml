@@ -1,0 +1,46 @@
+name: trust_boundary
+focus: >-
+  Code that decides what an untrusted actor may do: a sandboxed or unattended agent
+  session, a permission profile, a spawned process fed external input, or a command that
+  accepts arguments it did not choose. Each rule looks safe on its own; the defect is in
+  how two allowed capabilities compose, so reason from what the actor can write or pass
+  to what later reads or runs it, opening the code on both ends even when it is outside
+  the diff.
+checklist:
+  - >-
+    Writable paths that reach execution. For every path the actor may create or edit
+    (an Edit/Write allow rule, an upload or output directory, a generated folder), list
+    what later reads that directory. Tools discover config by walking up from the file
+    they process: prettier, eslint, stylelint, babel, postcss, jest/vitest, tsconfig,
+    .npmrc, .env, package.json. A `.js`, `.cjs`, `.mjs`, or `.ts` config is code the
+    tool runs. If the actor can drop such a file where a hook, a verify step, or a
+    formatter will later process files, that is code execution and a security finding,
+    unless every such invocation pins `--config` (or the tool's no-lookup flag) or the
+    write rule excludes config names.
+  - >-
+    Settings the sandbox keeps. When the code drops some configuration sources and keeps
+    others (`--setting-sources project`, an inherited env, a base profile), open the kept
+    sources with get_file and read them as part of the boundary: hooks that run on
+    writes or at turn end, allow rules, added directories, and the scripts those hooks
+    call. A hook that runs a formatter or linter on each written file is a second
+    executor for the writable-path check above.
+  - >-
+    Wildcard and pass-through arguments. For every allowed command whose rule ends in a
+    wildcard, or that receives argv, URLs, or paths the actor controls, read the
+    command's argument handling. URLs: is the scheme and host confined (localhost, an
+    allowlist), or can it load any site? Paths: are they resolved and kept inside the
+    directory the actor is meant to use, including `..`, absolute paths, and symlinks?
+    Can file contents come back through an error message, a parse error, or captured
+    output? An unconfined argument is a finding even when the happy-path caller passes a
+    safe value. Report the shortest abuse first: one flag pointed at a sensitive path or
+    host beats a chain that also needs a file written or a page loaded.
+  - >-
+    Sibling parity. When another command in the same family already validates the same
+    kind of argument (a localhost check on --url, a slug pattern, a path confinement),
+    a new command that accepts that argument without the same check is a finding; cite
+    the sibling's check.
+  - >-
+    Spawn and shell. Commands built by string interpolation, `shell: true`,
+    `shell=True`, `exec`, or `eval` with any externally influenced value; a deny list
+    that a different spelling of the same command bypasses; and a child process whose
+    `error` event or exit status is not handled.

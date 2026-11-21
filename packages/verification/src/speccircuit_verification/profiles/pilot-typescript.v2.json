@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "profileId": "pilot.typescript",
+  "version": 2,
+  "title": "Pilot TypeScript/JavaScript repository profile (internal, explicitly approved repositories only); v2 adds observing what a changed script rewrites",
+  "approvedRepositories": [
+    "speccircuit/fixtures",
+    "speccircuit/pilot-typescript"
+  ],
+  "environment": {
+    "adapter": "podman-rootless",
+    "platform": "linux-amd64",
+    "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "toolchainVersion": "speccircuit-verification-image unpinned placeholder; VK6 records the built digest",
+    "networkMode": "none"
+  },
+  "limits": {
+    "wallTimeSeconds": 1800,
+    "cpuSeconds": 3600,
+    "memoryBytes": 8589934592,
+    "maxPids": 1024,
+    "writableBytes": 8589934592,
+    "outputBytes": 8388608,
+    "maxArtifactCount": 64,
+    "maxArtifactBytes": 67108864
+  },
+  "templates": [
+    {
+      "templateId": "node.test.reproduce",
+      "version": 1,
+      "title": "Run one existing node:test file as a defect reproduction",
+      "kind": "reproduction",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=junit",
+        "--test-reporter-destination=.speccircuit-verification/junit-node-reproduce.xml",
+        "{test_target}"
+      ],
+      "parameters": [
+        {
+          "name": "test_target",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.(?:[cm]?[jt]s)$",
+          "maxLength": 512
+        },
+        {
+          "name": "directory",
+          "type": "relative_path",
+          "required": false
+        }
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {
+          "kind": "junit_xml",
+          "path": ".speccircuit-verification/junit-node-reproduce.xml",
+          "required": true
+        }
+      ],
+      "timeoutSeconds": 600,
+      "capabilities": [],
+      "policyRuleIds": [
+        "rule.no-network",
+        "rule.no-credentials"
+      ]
+    },
+    {
+      "templateId": "js.vitest.reproduce",
+      "version": 1,
+      "title": "Run one existing Vitest file as a defect reproduction (needs installed dependencies)",
+      "kind": "reproduction",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--reporter=junit",
+        "--outputFile=.speccircuit-verification/junit-vitest.xml",
+        "{test_target}"
+      ],
+      "parameters": [
+        {
+          "name": "test_target",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "maxLength": 512
+        },
+        {
+          "name": "directory",
+          "type": "relative_path",
+          "required": false
+        }
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {
+          "kind": "junit_xml",
+          "path": ".speccircuit-verification/junit-vitest.xml",
+          "required": true
+        }
+      ],
+      "timeoutSeconds": 900,
+      "capabilities": [],
+      "policyRuleIds": [
+        "rule.no-network",
+        "rule.no-credentials"
+      ]
+    },
+    {
+      "templateId": "js.rstest.reproduce",
+      "version": 1,
+      "title": "Run one existing Rstest file as a defect reproduction (needs installed dependencies)",
+      "kind": "reproduction",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node",
+        "-e",
+        "const cp=require('node:child_process'),fs=require('node:fs');const r=cp.spawnSync(process.execPath,['node_modules/@rstest/core/bin/rstest.js','run','--reporter=junit',process.argv[1]],{encoding:'utf8',maxBuffer:67108864});const out=r.stdout||'';const a=out.indexOf('<?xml'),b=out.lastIndexOf('</testsuites>');if(a>=0&&b>a){fs.mkdirSync('.speccircuit-verification',{recursive:true});fs.writeFileSync('.speccircuit-verification/junit-rstest.xml',out.slice(a,b+13));}process.stderr.write(r.stderr||'');process.exit(r.status===null?1:r.status);",
+        "{test_target}"
+      ],
+      "parameters": [
+        {
+          "name": "test_target",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "maxLength": 512
+        },
+        {
+          "name": "directory",
+          "type": "relative_path",
+          "required": false
+        }
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {
+          "kind": "junit_xml",
+          "path": ".speccircuit-verification/junit-rstest.xml",
+          "required": true
+        }
+      ],
+      "timeoutSeconds": 900,
+      "capabilities": [],
+      "policyRuleIds": [
+        "rule.no-network",
+        "rule.no-credentials"
+      ]
+    },
+    {
+      "templateId": "node.test",
+      "version": 1,
+      "title": "Run the Node.js built-in test runner with a JUnit report",
+      "kind": "regression",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=junit",
+        "--test-reporter-destination=.speccircuit-verification/junit-node.xml"
+      ],
+      "parameters": [
+        {
+          "name": "directory",
+          "type": "relative_path",
+          "required": false
+        }
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {
+          "kind": "junit_xml",
+          "path": ".speccircuit-verification/junit-node.xml",
+          "required": true
+        }
+      ],
+      "timeoutSeconds": 600,
+      "capabilities": [],
+      "policyRuleIds": [
+        "rule.no-network",
+        "rule.no-credentials"
+      ]
+    },
+    {
+      "templateId": "ts.tsc",
+      "version": 1,
+      "title": "Type-check one TypeScript project without emitting (needs installed dependencies)",
+      "kind": "static",
+      "evidenceKind": "exit_code",
+      "argv": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "-p",
+        "{project}"
+      ],
+      "parameters": [
+        {
+          "name": "project",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.json$",
+          "maxLength": 512
+        },
+        {
+          "name": "directory",
+          "type": "relative_path",
+          "required": false
+        }
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [],
+      "timeoutSeconds": 1200,
+      "capabilities": [],
+      "policyRuleIds": [
+        "rule.no-network",
+        "rule.no-credentials"
+      ]
+    },
+    {
+      "templateId": "js.script.transform",
+      "version": 1,
+      "title": "Run one changed codemod or migration script on a copy of the head revision and record every file it rewrites (evidence only, never a verdict)",
+      "kind": "generic",
+      "evidenceKind": "exit_code",
+      "argv": [
+        "node",
+        "-e",
+        "const cp=require('node:child_process'),fs=require('node:fs'),path=require('node:path');const[script,argText]=process.argv.slice(1);const SKIP=new Set(['node_modules','.git','.speccircuit-verification','dist','build','coverage']);const MAX_FILE=262144,MAX_TOTAL=536870912;let total=0,untracked=0;function walk(dir,out){for(const e of fs.readdirSync(dir,{withFileTypes:true})){if(SKIP.has(e.name))continue;const p=path.join(dir,e.name);if(e.isDirectory()){walk(p,out);continue}if(!e.isFile())continue;const size=fs.statSync(p).size;if(size<=MAX_FILE&&total+size<=MAX_TOTAL){const b=fs.readFileSync(p);if(!b.includes(0)){out.set(p,b.toString('utf8'));total+=size;continue}}out.set(p,null)}return out}function lines(a,b){const left=new Map();for(const l of b)left.set(l,(left.get(l)||0)+1);const only=[];for(const l of a){const c=left.get(l)||0;if(c>0)left.set(l,c-1);else only.push(l)}return only}const args=(argText==='_'?'':argText||'').split(' ').filter(Boolean).map(t=>t.startsWith('+')?'--'+t.slice(1):t);const before=walk('.',new Map());total=0;const r=cp.spawnSync(process.execPath,[script,...args],{stdio:'inherit'});const after=walk('.',new Map());const files=[];for(const p of [...new Set([...before.keys(),...after.keys()])].sort()){const b=before.get(p),a=after.get(p);if(b===null||a===null){if(b!==a)untracked++;continue}if(b===a)continue;const A=b===undefined?[]:b.split('\\n'),B=a===undefined?[]:a.split('\\n');const removed=lines(A,B),added=lines(B,A);files.push({path:p,status:b===undefined?'added':a===undefined?'deleted':'modified',removedCount:removed.length,addedCount:added.length,removed:removed.slice(0,20),added:added.slice(0,20)})}fs.mkdirSync('.speccircuit-verification',{recursive:true});fs.writeFileSync('.speccircuit-verification/transform-diff.json',JSON.stringify({script,arguments:args,exitCode:r.status,signal:r.signal,changedFileCount:files.length,untrackedChangedFileCount:untracked,truncated:files.length>200,files:files.slice(0,200)},null,1));process.exit(r.status===null?1:r.status);",
+        "{script}",
+        "{arguments}"
+      ],
+      "parameters": [
+        {
+          "name": "script",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.(?:[cm]?[jt]s)$",
+          "maxLength": 512
+        },
+        {
+          "name": "arguments",
+          "type": "string",
+          "required": false,
+          "default": "_",
+          "pattern": "^[A-Za-z0-9_+][A-Za-z0-9_=,./@:+-]*(?: [A-Za-z0-9_+][A-Za-z0-9_=,./@:+-]*){0,15}$",
+          "maxLength": 256
+        },
+        {
+          "name": "directory",
+          "type": "relative_path",
+          "required": false
+        }
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {
+          "kind": "json",
+          "path": ".speccircuit-verification/transform-diff.json",
+          "required": false
+        }
+      ],
+      "timeoutSeconds": 900,
+      "capabilities": [],
+      "policyRuleIds": [
+        "rule.no-network",
+        "rule.no-credentials"
+      ]
+    }
+  ],
+  "defaultChecks": []
+}

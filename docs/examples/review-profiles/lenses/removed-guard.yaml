@@ -1,0 +1,28 @@
+name: removed_guard
+focus: >-
+  The change deletes code that restricted, forced, or guarded behavior: a forced filter or
+  scope, a feature or tenant check, an early return, an allowlist, a "temporary" or
+  "for now" workaround, a hardcoded value standing in for user input. A reviewer reading
+  the new code sees nothing wrong with it, because the defect is what is no longer there.
+  Read the deleted lines and any comment deleted with them before the added ones.
+checklist:
+  - >-
+    Name what the deleted code enforced. Quote the removed guard and its comment, then
+    state the behavior it produced: which rows, products, tenants, users, or inputs it
+    excluded or pinned. A removed comment that says why a restriction exists ("only the
+    default product is supported for now", "until the backend supports X") is a claim the
+    change now contradicts.
+  - >-
+    Find what replaces it. Follow the new code to every place the guarded value flows:
+    the request it built, the filter list, the default branch. If nothing now applies the
+    restriction when the user selects nothing, an empty selection widens the result to
+    everything. Report what a user now sees that they did not before.
+  - >-
+    Check it was meant. Look for the reason in the pull request title, the other changed
+    files, or a matching backend or flag change. A guard removed with no stated reason and
+    no counterpart change is a finding (category correctness), anchored to the nearest
+    changed line, asking whether the restriction was intended to go.
+  - >-
+    Look for the guard's other copies. A restriction is often repeated in a sibling call,
+    a test fixture, or a feature flag. grep_repo for the removed constant or literal; a
+    copy left behind means two code paths now disagree.

@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "checks": [{"name": "lint", "status": "passed", "requirements_satisfied": true}]
+}

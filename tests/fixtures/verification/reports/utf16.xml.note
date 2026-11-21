@@ -1,0 +1,2 @@
+The UTF-16 fixture is generated in tests/test_evidence_adapters.py because a checked-in
+UTF-16 file would be rejected by the repository's text tooling.

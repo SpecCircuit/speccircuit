@@ -1,0 +1,101 @@
+{
+  "commands": [
+    {
+      "commandId": "gesture-1",
+      "patch": {
+        "stepType": "action",
+        "title": "Return the stored total"
+      },
+      "stepId": "step_d0897db47ff542f603af8bd3",
+      "type": "update_step"
+    },
+    {
+      "commandId": "gesture-2",
+      "index": 1,
+      "sequence": {
+        "kind": "behavior_body"
+      },
+      "step": {
+        "outcomeKind": "return",
+        "title": "Report the total",
+        "type": "outcome"
+      },
+      "type": "insert_step"
+    },
+    {
+      "commandId": "gesture-3",
+      "patch": {
+        "title": "Calculate order total"
+      },
+      "type": "update_behavior"
+    }
+  ],
+  "description": "DRAKON gesture inputs over the demo behavior and the BehaviorCommand[] the web gesture builders (apps/web/src/editor) must produce. The web tests assert the builders against this file; the Python parity harness submits the commands.",
+  "gestures": [
+    {
+      "input": {
+        "stepType": "action",
+        "title": "Return the stored total"
+      },
+      "kind": "editStep",
+      "target": {
+        "stepId": "step_d0897db47ff542f603af8bd3"
+      }
+    },
+    {
+      "input": {
+        "outcomeKind": "return",
+        "title": "Report the total",
+        "type": "outcome"
+      },
+      "kind": "insertStep",
+      "target": {
+        "anchor": {
+          "index": 1,
+          "sequence": {
+            "kind": "behavior_body"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "title": "Calculate order total"
+      },
+      "kind": "editBehavior",
+      "target": {}
+    }
+  ],
+  "model": {
+    "abstractionLevel": null,
+    "assumptions": [],
+    "body": [
+      {
+        "acceptanceCriteria": [],
+        "confidence": "high",
+        "id": "step_d0897db47ff542f603af8bd3",
+        "intent": null,
+        "invariants": [],
+        "sourceRefs": [
+          {
+            "endLine": 4,
+            "note": null,
+            "repoRelativePath": "src/service.ts",
+            "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "role": "implementation",
+            "startLine": 4,
+            "symbol": null
+          }
+        ],
+        "title": "Return original total",
+        "type": "action"
+      }
+    ],
+    "description": "Return the total exposed by the service.",
+    "id": "behavior_1efb34a0d12ec63bbbeb9db9",
+    "revision": "138513775b5e5307832391a2d768c44a655c2b58e79e598c918043a163ea2456",
+    "schemaVersion": 1,
+    "title": "Calculate total",
+    "unresolvedQuestions": []
+  }
+}

@@ -1,0 +1,48 @@
+name: design_fit
+focus: >-
+  The change adds a helper, a component, or code that keeps two layers in step. A
+  correctness pass asks whether it works as written; a maintainer also asks whether the
+  repository already has it, whether all of it is needed, and whether two parts that must
+  agree can drift apart. "It works today" answers none of these, so it is not a clean
+  verdict here. Report what this lens finds as architecture or unclear_code, severity low
+  (info for a pure simplification), with confidence on the fact you checked (the helper
+  exists, the selector works, the two keys differ) and a suggested_question when keeping
+  the new code may be deliberate.
+checklist:
+  - >-
+    Existing helper. For each new function or module doing a generic job (walking
+    stylesheets or the DOM, reading config or environment, parsing, formatting, or
+    converting a value, building a URL, caching, debouncing, joining a list for display),
+    name its distinctive operation, the API or literal it hinges on (document.styleSheets,
+    getComputedStyle, Intl.ListFormat, URLSearchParams, a CSS custom-property prefix), and
+    grep_repo for that operation outside the changed files, starting with the shared
+    packages named in the prompt. One grep per helper; skip one-line wrappers. When an
+    existing helper does the same job, anchor the finding on the new definition, cite the
+    existing one with path:line, and list how they differ (what one covers that the other
+    does not: nested blocks, more selectors, caching, value normalization). A difference is
+    the question to ask the author, not a reason for silence.
+  - >-
+    Machinery a native feature replaces. For a ref, effect, piece of state, attribute,
+    class toggle, listener, or global written only so another layer can see a fact (a DOM
+    attribute set so a stylesheet knows a component is mounted, state copied from props, an
+    inline style carrying a dynamic value), check whether that layer can express it
+    directly: CSS :has(), :is(), container or media queries, a custom property read by the
+    class; a value derived during render; a platform API. When it can, name the
+    replacement and list what can then be deleted (the ref, the effect, its cleanup, the
+    shared selector constant). Writing to an element the component does not own (a shared
+    wrapper, document.body, a portal root) is part of the cost: say who else uses it.
+  - >-
+    One fact, two sources. When code selects items by one property and then names,
+    groups, sorts, or links them by another (finds tokens by value but labels them by a
+    name prefix, filters by type but files by path, matches with a regex but parses with
+    split), construct the input on which the two disagree, even if none exists today, and
+    say what a user would then see. Do the same for a number, name, or list written in two
+    places (a count in a comment and in a stylesheet, a list in code and in docs, a
+    constant restated in a test): one will change without the other. Suggest deriving both
+    from one source. A mismatch today's data cannot trigger is still a finding when nothing
+    enforces it; say that it is latent.
+  - >-
+    A clean verdict for a file in this lens's scope names what was checked for each item
+    ("no existing stylesheet walker: grep document.styleSheets"). A note that only
+    describes the mechanism ("detects gradients by value", "effect cleanup is correct") is
+    an observation, not a verdict on these questions.

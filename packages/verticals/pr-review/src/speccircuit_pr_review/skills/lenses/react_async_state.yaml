@@ -1,0 +1,52 @@
+name: react_async_state
+focus: >-
+  State that is initialized, loaded, cached, or refreshed asynchronously. Defects here
+  pass a reading of the happy path and every test that mocks a fast, successful
+  response; they show up on first load, on failure, and on the second request.
+checklist:
+  - >-
+    First render versus what the UI claims. For every useState, useRef, or reducer
+    initial value, compare it with what the screen shows before any interaction (a
+    picker labelled "Last 24 hours", a pre-selected tab) and with what the first
+    request sends. A state that starts undefined while the control displays a default
+    sends an unbounded or different first request. Check whether the control's callback
+    fires on mount (open the component with get_file); usually it does not.
+  - >-
+    Rejection paths. For every promise, async function, data provider, or fetch: what
+    happens when it rejects? Is the loading flag cleared, is an error shown, and can
+    the user retry? A cache that stores the promise before it settles (a Map keyed by
+    provider or query) keeps the rejected promise forever, so the field spins until
+    remount. Missing .catch and missing try/finally around a loading flag are findings.
+  - >-
+    Out-of-order responses. When parameters change while a request is in flight, can an
+    older response overwrite newer state? setState in a .then or callback without a
+    request id, an AbortController, or a "still current" check is a race. A grid or
+    query library that discards superseded rows does not protect side state set in the
+    same callback (counts, totals, badges, selection).
+  - >-
+    Relative versus absolute values. A relative choice (a "last N hours" preset, "today",
+    "latest") converted once to fixed timestamps is stale on refresh, polling, and
+    pagination. Check whether the relative intent is kept and recomputed where the
+    request is rebuilt.
+  - >-
+    Effects and identities. Work started during render instead of in an effect; effects
+    missing cleanup (listeners, timers, subscriptions, in-flight requests); dependency
+    arrays that omit a value the effect reads, or include an identity recreated every
+    render (inline objects, unmemoized callbacks) so the effect or datasource reruns.
+  - >-
+    State that outlives the component. For each piece of state held outside React (a
+    module-level Map, Set, WeakMap, registry, or singleton; a query-cache entry; a
+    QueryObserver or subscription stored outside a hook), walk this sequence: the
+    component mounts and starts the work; it unmounts while the work is in flight; the
+    work finishes in the background, so cleanup removes the registry entry and no
+    observer is left to update the cache; the component mounts again. Read what the
+    remount sees. A cached status still "loading" or "pending" for something that already
+    reached a terminal state makes an effect keyed on that status run again, and a
+    "start once" or dedupe guard keyed on registry membership no longer stops it,
+    because the entry is gone, so finished work is repeated (a new observer polls or
+    refetches a task that already ended). Check that the terminal state is written where
+    the remount reads it, or that the guard checks the terminal state itself.
+  - >-
+    Validation and commit scope. When a save, commit, or publish validates only the
+    field that changed last but publishes the whole draft, an invalid sibling value
+    leaks out. Compare what is validated with what is emitted.

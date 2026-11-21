@@ -1,0 +1,406 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python 3.12
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install Python dependencies
+        run: uv sync --frozen
+      - name: Check lockfile
+        run: uv lock --check
+      - name: Ruff
+        run: uv run ruff check .
+      - name: Pytest
+        # Unit runners have no rootless Podman or pinned verification image. This job
+        # proves contracts, the deterministic kernel, persistence, normalizers, and the
+        # headless API/CLI path; the podman-marked sandbox tests skip here and are
+        # satisfied ONLY by the mandatory `sandbox` job below. A skip in this job is
+        # never evidence for the sandbox gate.
+        run: uv run pytest --strict-config --strict-markers
+      - name: Headless verification acceptance (renderer-disabled API/CLI/text parity)
+        run: >-
+          uv run pytest tests/test_api_verification.py tests/test_pr_step_6.py
+          tests/test_architecture_dependencies.py --strict-config --strict-markers -q
+      - name: Headless parity (API, CLI, web gesture fixture; graphics on and off)
+        run: >-
+          uv run pytest tests/test_program_parity.py tests/test_api_program.py
+          tests/test_program_flow.py --strict-config --strict-markers -q
+      - name: Program kernel (contracts, store, transactions, promotion, reconciliation, publication, retrieval off)
+        run: >-
+          uv run pytest tests/test_program_contract.py tests/test_program_store.py
+          tests/test_program_transactions.py tests/test_program_promotion.py
+          tests/test_program_reconciliation.py tests/test_program_publication.py
+          tests/test_program_retrieval.py tests/test_snapshot_coverage.py
+          --strict-config --strict-markers -q
+      - name: Banned claims
+        # Fails on any affirmative public-preview, hosted, universal
+        # support, semantic-truth, conformance-proof, or merge-safety claim in user-facing
+        # docs, the web UI, or publication templates. Negated statements are allowed.
+        run: uv run pytest tests/test_banned_claims.py --strict-config --strict-markers -q
+      - name: Podman marker sanity (no unconditional skips in mandatory sandbox suites)
+        run: |
+          if grep -rn "pytest.mark.skip\b\|pytest.mark.skip(" tests/test_sandbox_adversarial.py tests/test_podman_executor.py; then
+            echo "unconditional skip markers are not allowed in the mandatory sandbox suites" >&2
+            exit 1
+          fi
+      - name: Sandbox gate status
+        # Always runs. Makes the open sandbox gate visible on every run without
+        # turning unrelated pull requests red: the sandbox job itself only runs once the
+        # image owner records the repository variables it needs.
+        env:
+          VERIFICATION_BASE_IMAGE: ${{ vars.VERIFICATION_BASE_IMAGE }}
+          VERIFICATION_DEBIAN_SNAPSHOT: ${{ vars.VERIFICATION_DEBIAN_SNAPSHOT }}
+          VERIFICATION_NODE_SHA256: ${{ vars.VERIFICATION_NODE_SHA256 }}
+        run: |
+          if [ -z "${VERIFICATION_BASE_IMAGE}" ] || [ -z "${VERIFICATION_DEBIAN_SNAPSHOT}" ] || [ -z "${VERIFICATION_NODE_SHA256}" ]; then
+            message="Sandbox gate is OPEN: repository variables VERIFICATION_BASE_IMAGE (digest-pinned base image), VERIFICATION_DEBIAN_SNAPSHOT (snapshot.debian.org timestamp), and VERIFICATION_NODE_SHA256 are not all set, so the 'Rootless Podman sandbox' job did not run. See containers/verification/README.md. Blocking rollout must stay off."
+            echo "::warning title=Sandbox gate open::${message}"
+            {
+              echo "## Sandbox gate: OPEN"
+              echo
+              echo "${message}"
+            } >> "${GITHUB_STEP_SUMMARY}"
+          else
+            {
+              echo "## Sandbox gate: image inputs present"
+              echo
+              echo "The 'Rootless Podman sandbox' job runs in this workflow; its result is the gate."
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+  provider-contract:
+    name: Provider contract (GitHub and Bitbucket DC)
+    # One scenario suite runs unchanged against GitHub.com, GitHub Enterprise Server, and
+    # Bitbucket Data Center through recorded fakes (no network). A capability a provider
+    # lacks is declared with a reason inside the suite, never skipped. Live provider
+    # tests (-m live_provider) are deselected here and refuse to run under CI.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install Python dependencies
+        run: uv sync --frozen
+      - name: Contract suite
+        run: uv run pytest tests/provider_contract --strict-config --strict-markers
+      - name: No skip markers in the contract suite
+        run: |
+          if grep -rn "pytest.skip\|pytest.mark.skip\|pytest.mark.xfail" tests/provider_contract; then
+            echo "the provider contract suite must not skip or xfail scenarios" >&2
+            exit 1
+          fi
+
+  migrations:
+    name: Database migrations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install Python dependencies
+        run: uv sync --frozen
+      - name: Migration suite (frozen fingerprints, stamping, upgrade, resume, restore)
+        # Builds a representative revision-0001 database from the real product in demo mode,
+        # then proves stamping, digest preservation, idempotency, interruption and process
+        # kill recovery, and restore. Mandatory: no test in this suite may skip.
+        run: >-
+          uv run pytest tests/test_migrations.py tests/test_deletion.py
+          tests/test_transparency.py --strict-config --strict-markers -q -rs
+      - name: Fresh database CLI smoke
+        run: |
+          db="$RUNNER_TEMP/speccircuit-ci.db"
+          uv run speccircuit-db --database "$db" upgrade --backup-dir "$RUNNER_TEMP/db-backups"
+          uv run speccircuit-db --database "$db" verify
+          uv run speccircuit-db --database "$db" status
+
+  sandbox:
+    name: Rootless Podman sandbox
+    # Mandatory sandbox gate: escape/symlink/fork/resource/output/timeout/cancellation/
+    # network-denial fixtures must RUN (VERIFICATION_REQUIRE_PODMAN=1 turns every
+    # host-gated skip into a failure). Containers are local internal isolation for a
+    # trusted pilot, not cross-tenant protection.
+    #
+    # The job runs only once the image owner has recorded the three repository variables
+    # below. Until then it is reported as skipped here and as an open gate by the
+    # "Sandbox gate status" step of the python job; the sandbox gate stays open and
+    # blocking rollout must not be enabled. Nothing inside this job may skip.
+    if: ${{ vars.VERIFICATION_BASE_IMAGE != '' && vars.VERIFICATION_DEBIAN_SNAPSHOT != '' && vars.VERIFICATION_NODE_SHA256 != '' }}
+    runs-on: ubuntu-latest
+    env:
+      # Operator inputs (repository variables). The Containerfile refuses to build without
+      # DEBIAN_SNAPSHOT and NODE_SHA256, and a production build must pin BASE_IMAGE by
+      # digest; no checksum, timestamp, or digest is invented here. All three must be
+      # recorded by the image owner.
+      VERIFICATION_BASE_IMAGE: ${{ vars.VERIFICATION_BASE_IMAGE }}
+      VERIFICATION_DEBIAN_SNAPSHOT: ${{ vars.VERIFICATION_DEBIAN_SNAPSHOT }}
+      VERIFICATION_NODE_SHA256: ${{ vars.VERIFICATION_NODE_SHA256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install Python dependencies
+        run: uv sync --frozen
+      - name: Require operator-provided image build inputs
+        run: |
+          if [ -z "${VERIFICATION_BASE_IMAGE}" ] || [ -z "${VERIFICATION_DEBIAN_SNAPSHOT}" ] || [ -z "${VERIFICATION_NODE_SHA256}" ]; then
+            echo "Repository variables VERIFICATION_BASE_IMAGE (digest-pinned base image)," >&2
+            echo "VERIFICATION_DEBIAN_SNAPSHOT (snapshot.debian.org timestamp), and" >&2
+            echo "VERIFICATION_NODE_SHA256 (Node.js tarball SHA-256) are required; see" >&2
+            echo "containers/verification/README.md. The sandbox gate cannot pass without them." >&2
+            exit 1
+          fi
+          case "${VERIFICATION_DEBIAN_SNAPSHOT}" in
+            [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z) ;;
+            *) echo "VERIFICATION_DEBIAN_SNAPSHOT must look like 20260915T000000Z" >&2; exit 1 ;;
+          esac
+          case "${VERIFICATION_BASE_IMAGE}" in
+            *@sha256:*) ;;
+            *) echo "VERIFICATION_BASE_IMAGE must pin the base image by @sha256: digest" >&2; exit 1 ;;
+          esac
+      - name: Verify rootless Podman
+        run: |
+          podman --version
+          rootless="$(podman info --format '{{.Host.Security.Rootless}}')"
+          echo "rootless=${rootless}" | tee sandbox-rootless.txt
+          test "${rootless}" = "true"
+      - name: Build the verification image (build-time network only)
+        working-directory: containers/verification
+        run: |
+          # --unsetenv strips the upstream image's build-time ENV (GPG_KEY, PYTHON_SHA256);
+          # a Containerfile cannot unset inherited variables and the credential-leak
+          # fixture rejects any *KEY* variable inside the container.
+          podman build --no-cache \
+            --build-arg "BASE_IMAGE=${VERIFICATION_BASE_IMAGE}" \
+            --build-arg "DEBIAN_SNAPSHOT=${VERIFICATION_DEBIAN_SNAPSHOT}" \
+            --build-arg "NODE_SHA256=${VERIFICATION_NODE_SHA256}" \
+            --unsetenv GPG_KEY --unsetenv PYTHON_SHA256 \
+            -t localhost/speccircuit-verification:build .
+      - name: Write a temporary pinned image lock for this run
+        run: |
+          # .Digest is the manifest digest the runtime resolves via name@sha256:...; .Id is
+          # the config hash and is NOT resolvable that way.
+          image_digest="$(podman image inspect --format '{{.Digest}}' localhost/speccircuit-verification:build)"
+          base_digest="${VERIFICATION_BASE_IMAGE##*@}"
+          base_reference="${VERIFICATION_BASE_IMAGE%%:*}"
+          base_reference="${base_reference%%@*}"
+          mkdir -p "${RUNNER_TEMP}/verification"
+          IMAGE_DIGEST="${image_digest}" BASE_DIGEST="${base_digest}" BASE_REFERENCE="${base_reference}" \
+          DEBIAN_SNAPSHOT="${VERIFICATION_DEBIAN_SNAPSHOT}" \
+          uv run python - <<'PY'
+          import hashlib, json, os
+          from datetime import UTC, datetime
+          from pathlib import Path
+          from speccircuit_adapters.execution import VerificationImageLock
+          lock = VerificationImageLock.model_validate(
+              {
+                  "schemaVersion": 1,
+                  "imageReference": "localhost/speccircuit-verification",
+                  "imageDigest": os.environ["IMAGE_DIGEST"],
+                  "baseImageReference": os.environ["BASE_REFERENCE"],
+                  "baseImageDigest": os.environ["BASE_DIGEST"],
+                  "debianSnapshot": os.environ["DEBIAN_SNAPSHOT"],
+                  "toolchain": [
+                      {"name": "python", "version": "3.12"},
+                      {"name": "pytest", "version": "8.3.4"},
+                      {"name": "node", "version": "24.21.0"},
+                  ],
+                  "builtAt": datetime.now(UTC).isoformat(),
+                  # CI evidence lock: the SBOM digest is recorded by the release process, not
+                  # here. A placeholder digest of the empty SBOM keeps the lock structurally
+                  # pinned for the test run only; it is not the production lock.
+                  "sbomDigest": hashlib.sha256(b"").hexdigest(),
+                  "scanSummary": None,
+                  "owner": "ci-run-evidence-only",
+                  "patchContact": "ci-run-evidence-only",
+                  "pinned": True,
+              }
+          )
+          path = Path(os.environ["RUNNER_TEMP"]) / "verification" / "image.lock.json"
+          path.write_text(json.dumps(lock.model_dump(mode="json", by_alias=True), indent=2))
+          print("lock", path, lock.image_digest)
+          PY
+          echo "VERIFICATION_IMAGE_DIGEST=${image_digest}" >> "$GITHUB_ENV"
+          echo "SPECCIRCUIT_VERIFICATION_IMAGE_LOCK_PATH=${RUNNER_TEMP}/verification/image.lock.json" >> "$GITHUB_ENV"
+      - name: Mandatory sandbox suites (skips fail)
+        env:
+          VERIFICATION_REQUIRE_PODMAN: "1"
+          VERIFICATION_IMAGE_REFERENCE: localhost/speccircuit-verification
+        run: |
+          uv run pytest tests/test_podman_executor.py tests/test_sandbox_adversarial.py \
+            --strict-config --strict-markers -q -ra 2>&1 | tee sandbox-pytest.txt
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: Collect sanitized evidence
+        run: |
+          mkdir -p sandbox-evidence
+          cp sandbox-rootless.txt sandbox-evidence/
+          # Summary lines only: pass/fail/skip counts and short test summary; no output bodies.
+          grep -E "^(=|[A-Z]+ tests/|[0-9]+ (passed|failed|skipped|error))|passed|failed|skipped" sandbox-pytest.txt \
+            | tail -n 60 > sandbox-evidence/pytest-summary.txt || true
+          podman image inspect --format '{{.Digest}}' localhost/speccircuit-verification:build \
+            > sandbox-evidence/image-digest.txt
+      - name: Upload sandbox evidence
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: sandbox-evidence
+          path: sandbox-evidence
+          if-no-files-found: error
+          retention-days: 14
+
+  web:
+    name: Web / Node 20
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: speccircuit/apps/web
+    steps:
+      - name: Check out speccircuit
+        uses: actions/checkout@v4
+        with:
+          path: speccircuit
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: speccircuit/apps/web/pnpm-lock.yaml
+      - name: Refuse a locally linked @mildford/ui
+        # The published package from npm is the only supported source; see
+        # apps/web/scripts/mildford-ui.mjs for linking a local checkout during development.
+        run: node scripts/mildford-ui.mjs check
+      - name: Install web dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint and typecheck
+        run: pnpm lint
+      - name: Test
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Audit production and development dependencies
+        run: pnpm audit --audit-level=high
+
+  web-e2e:
+    name: Web browser end-to-end / Chromium
+    # The persistent-program pages in a real browser against the real demo product: the
+    # production web build in front of a demo API on a scratch database that
+    # apps/web/e2e/serve_api.py creates, migrates, and seeds. No credentials, no provider,
+    # and no network beyond installing dependencies and the browser.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: speccircuit/apps/web
+    steps:
+      - name: Check out speccircuit
+        uses: actions/checkout@v4
+        with:
+          path: speccircuit
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          working-directory: speccircuit
+      - name: Install Python dependencies
+        run: uv sync --frozen
+        working-directory: speccircuit
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: speccircuit/apps/web/pnpm-lock.yaml
+      - name: Refuse a locally linked @mildford/ui
+        # The published package from npm is the only supported source; see
+        # apps/web/scripts/mildford-ui.mjs for linking a local checkout during development.
+        run: node scripts/mildford-ui.mjs check
+      - name: Install web dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium and its system libraries
+        # The browser build is the one pinned by the locked @playwright/test version.
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser end-to-end tests
+        # Starts both servers itself; --forbid-only fails the job on a committed test.only.
+        run: pnpm exec playwright test --forbid-only
+      - name: Upload the report and traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: web-e2e-report
+          # Demo fixture data only: the run uses no real repository, provider, or credential.
+          path: |
+            speccircuit/apps/web/playwright-report
+            speccircuit/apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  docs:
+    name: Documentation static checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Check relative Markdown links
+        uses: lycheeverse/lychee-action@v2.8.0
+        with:
+          args: --offline --no-progress --root-dir "$GITHUB_WORKSPACE" './**/*.md'
+          fail: true
+
+  supply-chain:
+    name: SBOM and vulnerability scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Generate CycloneDX SBOM with Syft
+        uses: anchore/sbom-action@v0.24.0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Scan dependencies and configuration with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1

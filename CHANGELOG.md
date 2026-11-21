@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to SpecCircuit are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## Versioning policy
+
+Until 1.0, versions are `0.y.z`:
+
+- `0.y.0` may change schemas, configuration, APIs, persisted data, or upgrade steps
+  incompatibly; its notes say what to do;
+- `0.y.z` patch releases contain compatible fixes only;
+- every workspace Python package and `apps/web` share one version;
+- `main` is the only supported line; there are no backports.
+
+Every release can be upgraded from the previous one in place with `speccircuit-db upgrade`,
+which takes a verified backup first; rollback is restoring that backup (see the
+[migration runbook](docs/migration-runbook.md)).
+
+## [0.0.1]
+
+First public version.
+
+### Added
+
+- Pull-request review for GitHub, GitHub Enterprise Server, and Bitbucket Data
+  Center/Server, and review of local Git branches, using Azure / Microsoft Foundry Claude
+  deployments.
+- A nine-step review flow recorded in an append-only, content-hashed SQLite event log:
+  revision snapshots with coverage records, blast radius with a human-attention pause,
+  behavior comparison of the code before and after the change, tool-using code review with
+  specialist lenses and review profiles, verification, reconciliation, and publication.
+- Optional sandboxed verification of review claims in rootless Podman, with separate check,
+  claim-support, gate, and human-decision records and `disabled`, `shadow`, and `blocking`
+  modes.
+- Persistent project behavior history: promotion, corrective edits in a DRAKON-style
+  diagram editor, the `speccircuit-program` CLI, or the API, reconciliation of later reviews,
+  and comparisons.
+- Optional publication of behavior comparisons to pull requests through a GitHub App or a
+  Bitbucket publish token.
+- A React web UI, a deterministic demo mode that needs no credentials, and the
+  `speccircuit-db` migration, backup, and restore tool.

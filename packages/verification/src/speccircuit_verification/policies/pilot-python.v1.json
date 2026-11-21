@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "policyId": "pilot.python",
+  "version": 1,
+  "title": "default protected policy: no network, no credentials, pytest suite required",
+  "deniedCapabilities": ["credentials", "host_filesystem", "network_egress"],
+  "maxChecksPerRequest": 32,
+  "requirements": [
+    {
+      "requirementId": "req.python-suite",
+      "title": "Repository pytest suite passes in the pinned verification image",
+      "templateIds": ["python.pytest"],
+      "blockOnSupportedDefectMinSeverity": "high"
+    }
+  ],
+  "publication": {
+    "requiredRequirementIds": ["req.python-suite"],
+    "blockOnSupportedDefectMinSeverity": "high"
+  }
+}

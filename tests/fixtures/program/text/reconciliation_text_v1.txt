@@ -1,0 +1,12 @@
+reconciliation_text_v1
+reconciliation=rec_47ddf47722a5cf9c44b1ae41 project=prj_parity attachment=att_parity run=run-synthetic
+comparison=e9730eedd8ab9000e9ae57eab8da18c9a541066522aec238163d9f37cffdcdf1 coverage=-
+candidate_set_digest=a237e96a7076c9cbe6b8264b2c06bcae61e0356dc717e49cc1c68b0083943e95
+counts reconciled=0 open_ambiguity=0 resolved=1
+candidates:
+  cand_a3e0950279b9440e82f550c8 kind=rename status=resolved confidence=65 advisory=false
+    persistent=behavior_1efb34a0d12ec63bbbeb9db9@138513775b5e
+    analyzed=impact_fresh_rename:behavior_fresh_rename@d4fd259848e6
+    rationale=title_similar,structure_similar,source_path_overlap
+    step_matches=0
+    resolution=accept_candidate actor=operator.alice/api promotion=prm_parity_resolution

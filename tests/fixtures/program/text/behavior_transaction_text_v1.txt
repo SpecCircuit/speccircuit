@@ -1,0 +1,8 @@
+behavior_transaction_text_v1
+transaction=tx_parity_text project=prj_parity behavior=behavior_1efb34a0d12ec63bbbeb9db9 pointer=desired
+origin=drakon actor=operator.alice/drakon exceptional=false
+base=f7998bff704d5f4605f64aab3567692cf1e1e66aee2a7c38d8e69fd44c6515f9
+commands:
+  1 update_step gesture-1 step=step_d0897db47ff542f603af8bd3 fields=title
+outcome=valid result=f7998bff704d5f4605f64aab3567692cf1e1e66aee2a7c38d8e69fd44c6515f9 pointer_version=- code=- detail=-
+changes:

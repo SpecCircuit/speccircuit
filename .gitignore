@@ -1,0 +1,52 @@
+# Secrets / local config
+.env*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Event-log database (local runtime artifact)
+*.db
+*.db-shm
+*.db-wal
+speccircuit.db
+*.db.migrate-lock
+
+# Node / frontend
+node_modules/
+apps/web/dist/
+.test-dist/
+.test-dist-program/
+# Browser end-to-end tests: scratch API state, traces, and reports
+apps/web/.e2e-state/
+apps/web/test-results/
+apps/web/playwright-report/
+*.tsbuildinfo
+
+# Claude Code worktrees and local agent state
+# (.claude/commands IS tracked — shared slash commands)
+.claude/worktrees
+.claude/settings.local.json
+
+# Obsidian workspace state inside the vault (the .md files ARE tracked)
+knowledge/.obsidian/
+
+# Generated per-run review context (runtime output, not source)
+knowledge/review-context/
+
+# OS / editor
+.DS_Store
+
+# Local verification artifact/workspace roots
+.speccircuit/
+
+# Verification image build evidence belongs next to the operator's pinned lock, outside the
+# repository (containers/verification/README.md, "Operator directory"), never in the tree
+containers/verification/*.tar
+containers/verification/sbom.cdx.json
+containers/verification/trivy.json

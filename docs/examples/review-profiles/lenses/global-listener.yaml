@@ -1,0 +1,27 @@
+name: global_listener
+focus: >-
+  The change adds or edits a listener on document or window, a capture-phase listener, or
+  a call that stops propagation. These affect every component on the page, not just the
+  one that registers them, so judge them against everything else listening for the same
+  event, including code this pull request does not touch.
+checklist:
+  - >-
+    Enumerate the other listeners. grep_repo for the event name ("keydown", "Escape",
+    "click", "pointerdown") and for onKeyDown, onClick, and similar React props on
+    components that can be open at the same time: popovers, menus, dialogs, slideouts,
+    filters, tooltips. React attaches its handlers at the root container, so a
+    stopPropagation in a document capture listener runs first and starves every React
+    handler for that event while it is registered.
+  - >-
+    Scope the stop. stopPropagation or preventDefault in a global listener must be
+    conditional on the event belonging to this component: event.target inside its own
+    element or popper, the component focused or topmost. Name a concrete case where
+    another open component stops receiving the key because of the unconditional stop.
+  - >-
+    Count the instances. A plugin or hook used by many components registers one listener
+    per mounted instance. Check what happens when two are mounted at once (hover on one,
+    focus on another): do both act on one event, and in which order?
+  - >-
+    Lifetime. The listener is removed on every path that ends the component's interest
+    (hide, unmount, destroy, a cancelled show), with the same capture flag it was added
+    with, or it keeps intercepting events after the component is gone.

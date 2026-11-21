@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "profileId": "pilot.typescript",
+  "version": 1,
+  "title": "Pilot TypeScript/JavaScript repository profile (internal, explicitly approved repositories only)",
+  "approvedRepositories": [
+    "speccircuit/fixtures",
+    "speccircuit/pilot-typescript"
+  ],
+  "environment": {
+    "adapter": "podman-rootless",
+    "platform": "linux-amd64",
+    "imageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "toolchainVersion": "speccircuit-verification-image unpinned placeholder; VK6 records the built digest",
+    "networkMode": "none"
+  },
+  "limits": {
+    "wallTimeSeconds": 1800,
+    "cpuSeconds": 3600,
+    "memoryBytes": 8589934592,
+    "maxPids": 1024,
+    "writableBytes": 8589934592,
+    "outputBytes": 8388608,
+    "maxArtifactCount": 64,
+    "maxArtifactBytes": 67108864
+  },
+  "templates": [
+    {
+      "templateId": "node.test.reproduce",
+      "version": 1,
+      "title": "Run one existing node:test file as a defect reproduction",
+      "kind": "reproduction",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node", "--test", "--test-reporter=junit",
+        "--test-reporter-destination=.speccircuit-verification/junit-node-reproduce.xml",
+        "{test_target}"
+      ],
+      "parameters": [
+        {
+          "name": "test_target",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.(?:[cm]?[jt]s)$",
+          "maxLength": 512
+        },
+        {"name": "directory", "type": "relative_path", "required": false}
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {"kind": "junit_xml", "path": ".speccircuit-verification/junit-node-reproduce.xml", "required": true}
+      ],
+      "timeoutSeconds": 600,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    },
+    {
+      "templateId": "js.vitest.reproduce",
+      "version": 1,
+      "title": "Run one existing Vitest file as a defect reproduction (needs installed dependencies)",
+      "kind": "reproduction",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node", "node_modules/vitest/vitest.mjs", "run", "--reporter=junit",
+        "--outputFile=.speccircuit-verification/junit-vitest.xml", "{test_target}"
+      ],
+      "parameters": [
+        {
+          "name": "test_target",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "maxLength": 512
+        },
+        {"name": "directory", "type": "relative_path", "required": false}
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {"kind": "junit_xml", "path": ".speccircuit-verification/junit-vitest.xml", "required": true}
+      ],
+      "timeoutSeconds": 900,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    },
+    {
+      "templateId": "js.rstest.reproduce",
+      "version": 1,
+      "title": "Run one existing Rstest file as a defect reproduction (needs installed dependencies)",
+      "kind": "reproduction",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node", "-e",
+        "const cp=require('node:child_process'),fs=require('node:fs');const r=cp.spawnSync(process.execPath,['node_modules/@rstest/core/bin/rstest.js','run','--reporter=junit',process.argv[1]],{encoding:'utf8',maxBuffer:67108864});const out=r.stdout||'';const a=out.indexOf('<?xml'),b=out.lastIndexOf('</testsuites>');if(a>=0&&b>a){fs.mkdirSync('.speccircuit-verification',{recursive:true});fs.writeFileSync('.speccircuit-verification/junit-rstest.xml',out.slice(a,b+13));}process.stderr.write(r.stderr||'');process.exit(r.status===null?1:r.status);",
+        "{test_target}"
+      ],
+      "parameters": [
+        {
+          "name": "test_target",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+          "maxLength": 512
+        },
+        {"name": "directory", "type": "relative_path", "required": false}
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {"kind": "junit_xml", "path": ".speccircuit-verification/junit-rstest.xml", "required": true}
+      ],
+      "timeoutSeconds": 900,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    },
+    {
+      "templateId": "node.test",
+      "version": 1,
+      "title": "Run the Node.js built-in test runner with a JUnit report",
+      "kind": "regression",
+      "evidenceKind": "junit_xml",
+      "argv": [
+        "node", "--test", "--test-reporter=junit",
+        "--test-reporter-destination=.speccircuit-verification/junit-node.xml"
+      ],
+      "parameters": [
+        {"name": "directory", "type": "relative_path", "required": false}
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [
+        {"kind": "junit_xml", "path": ".speccircuit-verification/junit-node.xml", "required": true}
+      ],
+      "timeoutSeconds": 600,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    },
+    {
+      "templateId": "ts.tsc",
+      "version": 1,
+      "title": "Type-check one TypeScript project without emitting (needs installed dependencies)",
+      "kind": "static",
+      "evidenceKind": "exit_code",
+      "argv": ["node", "node_modules/typescript/bin/tsc", "--noEmit", "-p", "{project}"],
+      "parameters": [
+        {
+          "name": "project",
+          "type": "relative_path",
+          "required": true,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./@+-]{0,511}\\.json$",
+          "maxLength": 512
+        },
+        {"name": "directory", "type": "relative_path", "required": false}
+      ],
+      "workingDirectoryParameter": "directory",
+      "expectedReports": [],
+      "timeoutSeconds": 1200,
+      "capabilities": [],
+      "policyRuleIds": ["rule.no-network", "rule.no-credentials"]
+    }
+  ],
+  "defaultChecks": []
+}

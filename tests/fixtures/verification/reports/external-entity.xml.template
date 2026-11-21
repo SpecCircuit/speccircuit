@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!DOCTYPE testsuite [
+ <!ENTITY secret SYSTEM "file://{secret_path}">
+ <!ENTITY remote SYSTEM "http://127.0.0.1:9/should-never-be-fetched">
+]>
+<testsuite name="exfil" tests="1"><testcase name="&secret;&remote;" classname="t"/></testsuite>

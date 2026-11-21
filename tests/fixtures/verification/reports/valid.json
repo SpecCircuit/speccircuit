@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "status": "failed",
+  "checks": [
+    {"name": "lint", "status": "passed"},
+    {"name": "typecheck", "status": "failed"},
+    {"name": "docs", "status": "skipped"}
+  ]
+}

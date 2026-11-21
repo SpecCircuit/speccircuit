@@ -1,0 +1,34 @@
+name: ui_interaction_a11y
+focus: >-
+  How a user actually operates the changed UI: mouse buttons, keyboard, synthetic and
+  assistive-technology activation, focus, and the classes and roles the DOM ends up
+  with. These defects need the event model and the component library's behavior, not
+  just the diff, so open the shared components and library code they depend on.
+checklist:
+  - >-
+    Pointer handlers. A pointerdown or mousedown handler (on document or an element)
+    that acts without checking event.button === 0 fires on right and middle click. An
+    element that is activated only through pointerdown or keydown, with no onClick,
+    ignores element.click() and screen-reader activation, which send a click alone.
+  - >-
+    Keys swallowed by containers. A keydown handler on a listbox, menu, grid, or popover
+    that calls preventDefault on Space, Enter, Home/End, or arrows also swallows those
+    keys from any input rendered inside it (a search field in a dropdown header cannot
+    type a space). Check where new children are rendered relative to existing handlers,
+    and whether the child stops propagation (open the input component to see).
+  - >-
+    Controlled selection that matches nothing. When filtering, searching, or grouping
+    can hide the selected option, a controlled value that matches no rendered item can
+    break roving tabindex (react-aria radio groups and listboxes give every item
+    tabIndex -1, so Tab skips the group). Read the library's handling with
+    get_library_file rather than assuming it.
+  - >-
+    Classes and themes. A class looked up from a CSS module or theme object
+    (styles.foo, theme.foo) that does not exist yields undefined, and string joins or
+    clsx keys can emit a literal "undefined" class. An empty CSS rule is dropped by the
+    CSS pipeline, so its class is never exported. Check every new theme key against the
+    stylesheet it comes from.
+  - >-
+    Focus and naming. Focus is returned after a popover or dialog closes, focus is
+    visible on keyboard navigation, interactive elements have an accessible name and
+    role, and aria-expanded, aria-controls, and aria-selected match the rendered state.

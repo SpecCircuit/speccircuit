@@ -1,0 +1,49 @@
+name: transformation_semantics
+focus: >-
+  The change is a program that rewrites other code or data: a codemod, migration,
+  rename, generator, or formatter pass. Its own control flow can be correct while its
+  output changes what the rewritten code does at runtime. The defects live in unchanged
+  files that read the values it rewrites, which no import or call links to the script,
+  so find them with grep_repo (or get_file on the paths you can name) before calling
+  the transform safe.
+checklist:
+  - >-
+    Readers of every rewritten value. For each kind of value the transform replaces (a
+    prop literal, identifier, key, path, id), list the code that reads it at runtime:
+    switch or case statements, lookup tables and maps keyed on it, tid or test-id
+    builders, translation and title lookups, CSS selectors, analytics or event names,
+    serialized formats. Search for both the old and the new value with grep_repo.
+    Each reader that behaves differently for the new value (falls through to a default,
+    misses a map entry, emits another id) is a finding even though the reader did not
+    change.
+  - >-
+    Ids and selectors derived from the rewritten value. A component that builds a test
+    id, class name, or DOM id from the value emits a different string after the rewrite,
+    and so can a rewrite that keeps the value but adds a prop folded into that id. Open
+    the builder (an unchanged component), work out the id before and after, and
+    grep_repo the old id in end-to-end and integration suites (Cypress or Playwright page
+    objects, test selectors, snapshots): they match it as text, so no import links them
+    to the transform. One selector matches every site that emits the id, so updating it
+    is safe only once no site, rewritten or hand-written, still emits the old one; report
+    selectors built at runtime from a variable.
+  - >-
+    What the user perceives. A rewrite that keeps rendering but changes a derived label,
+    tooltip, aria-label, alt text, or translated string is a user-visible regression,
+    and in every non-English locale. Check whether the old value produced a translated
+    string the new value no longer does, and whether the transform carries it over
+    (for example by adding an explicit prop) or reports the site for a manual edit.
+  - >-
+    Props and spreads at the rewritten site. A prop the transform adds can override, or
+    be overridden by, a spread or an explicit prop elsewhere on the same element; JSX
+    attribute order decides. Check what the element rendered before against what it
+    renders after for sites with spreads, explicit overrides, and conditional values.
+  - >-
+    Shapes the transform cannot rewrite safely. Computed values, ternaries mixing
+    handled and unhandled cases, aliases and re-exports, and wrapper components are
+    either rewritten correctly, skipped and reported, or wrongly left half-migrated.
+    Confirm each shape the code distinguishes ends in one of the first two.
+  - >-
+    Idempotence and partial runs. Running the transform twice, or on a subset (--only,
+    a path filter), leaves the tree in a state a later full run completes and does not
+    corrupt; a marker it uses to detect already-migrated sites cannot also match a site
+    it never touched.

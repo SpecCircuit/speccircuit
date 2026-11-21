@@ -1,0 +1,5 @@
+description = "Every repository no other profile matches"
+# A repository's own .speccircuit/review.toml (read from the target branch) wins where it
+# sets something, so a project can keep its review settings in the repository.
+repo_file = "prefer"
+depth = "balanced"

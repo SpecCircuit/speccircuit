@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "name": "rename-local-total",
+      "expected_behavioral": false,
+      "tags": ["refactor-only", "typescript"],
+      "input": {
+        "repository": "refactor/rename-local-total",
+        "baseSha": "1111111111111111111111111111111111111111",
+        "headSha": "2222222222222222222222222222222222222222",
+        "diff": {
+          "text": "diff --git a/src/total.ts b/src/total.ts\n-const result = subtotal + tax;\n-return result;\n+const total = subtotal + tax;\n+return total;\n",
+          "files": [{"path": "src/total.ts", "status": "modified"}]
+        },
+        "baseSources": {"src/total.ts": "export const total = (subtotal: number, tax: number) => { const result = subtotal + tax; return result; };\n"},
+        "headSources": {"src/total.ts": "export const total = (subtotal: number, tax: number) => { const total = subtotal + tax; return total; };\n"}
+      }
+    },
+    {
+      "name": "extract-format-helper",
+      "expected_behavioral": false,
+      "tags": ["refactor-only", "typescript"],
+      "input": {
+        "repository": "refactor/extract-format-helper",
+        "baseSha": "3333333333333333333333333333333333333333",
+        "headSha": "4444444444444444444444444444444444444444",
+        "diff": {
+          "text": "diff --git a/src/receipt.ts b/src/receipt.ts\n-return `Receipt: ${id}`;\n+return formatReceipt(id);\n",
+          "files": [{"path": "src/receipt.ts", "status": "modified"}]
+        },
+        "baseSources": {"src/receipt.ts": "export function receipt(id: string) { return `Receipt: ${id}`; }\n"},
+        "headSources": {"src/receipt.ts": "const formatReceipt = (id: string) => `Receipt: ${id}`;\nexport function receipt(id: string) { return formatReceipt(id); }\n"}
+      }
+    },
+    {
+      "name": "reorder-imports",
+      "expected_behavioral": false,
+      "tags": ["refactor-only", "typescript"],
+      "input": {
+        "repository": "refactor/reorder-imports",
+        "baseSha": "5555555555555555555555555555555555555555",
+        "headSha": "6666666666666666666666666666666666666666",
+        "diff": {
+          "text": "diff --git a/src/order.ts b/src/order.ts\n-import { tax } from './tax';\n import { total } from './total';\n+import { tax } from './tax';\n",
+          "files": [{"path": "src/order.ts", "status": "modified"}]
+        },
+        "baseSources": {"src/order.ts": "import { tax } from './tax';\nimport { total } from './total';\nexport const order = total(tax());\n"},
+        "headSources": {"src/order.ts": "import { total } from './total';\nimport { tax } from './tax';\nexport const order = total(tax());\n"}
+      }
+    },
+    {
+      "name": "tests-only-reorganization",
+      "expected_behavioral": false,
+      "tags": ["tests-only", "refactor-only", "typescript"],
+      "input": {
+        "repository": "refactor/tests-only-reorganization",
+        "baseSha": "7777777777777777777777777777777777777777",
+        "headSha": "8888888888888888888888888888888888888888",
+        "diff": {
+          "text": "diff --git a/tests/payment.test.ts b/tests/payment.test.ts\n-it('charges', testCharge);\n+describe('payment', () => it('charges', testCharge));\n",
+          "files": [{"path": "tests/payment.test.ts", "status": "modified"}]
+        },
+        "baseSources": {"tests/payment.test.ts": "it('charges', testCharge);\n"},
+        "headSources": {"tests/payment.test.ts": "describe('payment', () => it('charges', testCharge));\n"}
+      }
+    },
+    {
+      "name": "payment-retry-added",
+      "expected_behavioral": true,
+      "tags": ["behavioral", "retry", "typescript"],
+      "input": {
+        "repository": "behavior/payment-retry-added",
+        "baseSha": "9999999999999999999999999999999999999999",
+        "headSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "diff": {
+          "text": "diff --git a/src/payment.ts b/src/payment.ts\n-return gateway.charge(order);\n+return retry(() => gateway.charge(order), 3);\n",
+          "files": [{"path": "src/payment.ts", "status": "modified"}]
+        },
+        "baseSources": {"src/payment.ts": "export const pay = (order: Order) => gateway.charge(order);\n"},
+        "headSources": {"src/payment.ts": "export const pay = (order: Order) => retry(() => gateway.charge(order), 3);\n"}
+      }
+    },
+    {
+      "name": "premium-discount-condition",
+      "expected_behavioral": true,
+      "tags": ["behavioral", "conditional", "typescript"],
+      "input": {
+        "repository": "behavior/premium-discount-condition",
+        "baseSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "headSha": "cccccccccccccccccccccccccccccccccccccccc",
+        "diff": {
+          "text": "diff --git a/src/discount.ts b/src/discount.ts\n-return discount(order);\n+return order.premium ? discount(order) : order.total;\n",
+          "files": [{"path": "src/discount.ts", "status": "modified"}]
+        },
+        "baseSources": {"src/discount.ts": "export const price = (order: Order) => discount(order);\n"},
+        "headSources": {"src/discount.ts": "export const price = (order: Order) => order.premium ? discount(order) : order.total;\n"}
+      }
+    }
+  ]
+}

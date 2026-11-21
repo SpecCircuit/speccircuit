@@ -1,0 +1,24 @@
+description = "A team's repositories on one Bitbucket project, reviewed without their adoption"
+match = ["bitbucket.example.com/TEAM/*"]
+extends = "default"
+# The team has not adopted the orchestrator, so nothing in its repositories steers it.
+repo_file = "ignore"
+depth = "balanced"
+
+[vocabulary]
+translation_calls = ["t", "i18n.t"]
+catalogs = ["**/locales/**/*.json"]
+skip = ["**/*.generated.ts", "**/__snapshots__/**"]
+shared_components = ["packages/ui/**"]
+
+[[lenses.custom]]
+name = "removed_guard"
+file = "lenses/removed-guard.yaml"
+paths = ["**/*.{ts,tsx,js,jsx}"]
+removed = ['(?i)\b(?:temp(?:orary)?|forced?|guard|only|workaround|for now)\b']
+
+[[lenses.custom]]
+name = "global_listener"
+file = "lenses/global-listener.yaml"
+paths = ["**/*.{ts,tsx,js,jsx}"]
+added = ['\b(?:document|window)\.addEventListener\(', 'capture\s*:\s*true', '\.stopPropagation\(']

@@ -1,0 +1,429 @@
+{
+  "commands": [
+    {
+      "commandId": "gesture-1",
+      "index": 0,
+      "sequence": {
+        "kind": "behavior_body"
+      },
+      "step": {
+        "title": "Log attempt",
+        "type": "action"
+      },
+      "type": "insert_step"
+    },
+    {
+      "commandId": "gesture-2",
+      "index": 1,
+      "sequence": {
+        "decisionId": "decision_auth",
+        "kind": "decision_no"
+      },
+      "step": {
+        "title": "Notify fraud desk",
+        "type": "call"
+      },
+      "type": "insert_step"
+    },
+    {
+      "commandId": "gesture-3",
+      "index": 1,
+      "sequence": {
+        "kind": "loop_body",
+        "loopId": "loop_retry"
+      },
+      "step": {
+        "outcomeKind": "success",
+        "title": "Charged",
+        "type": "outcome"
+      },
+      "type": "insert_step"
+    },
+    {
+      "commandId": "gesture-4",
+      "index": 3,
+      "sequence": {
+        "kind": "behavior_body"
+      },
+      "step": {
+        "no": [],
+        "question": "Receipt requested?",
+        "type": "decision",
+        "yes": [
+          {
+            "title": "Email receipt",
+            "type": "action"
+          }
+        ]
+      },
+      "type": "insert_step"
+    },
+    {
+      "commandId": "gesture-5",
+      "index": 0,
+      "sequence": {
+        "decisionId": "decision_auth",
+        "kind": "decision_yes"
+      },
+      "step": {
+        "body": [
+          {
+            "title": "Check status",
+            "type": "action"
+          }
+        ],
+        "title": "Poll status",
+        "type": "loop"
+      },
+      "type": "insert_step"
+    },
+    {
+      "commandId": "gesture-6",
+      "patch": {
+        "intent": "Reject malformed input",
+        "stepType": "action",
+        "title": "Validate card payment"
+      },
+      "stepId": "step_validate",
+      "type": "update_step"
+    },
+    {
+      "commandId": "gesture-7",
+      "patch": {
+        "question": "Payment authorized?",
+        "stepType": "decision"
+      },
+      "stepId": "decision_auth",
+      "type": "update_step"
+    },
+    {
+      "commandId": "gesture-8",
+      "patch": {
+        "condition": "Gateway returns 503",
+        "stepType": "loop"
+      },
+      "stepId": "loop_retry",
+      "type": "update_step"
+    },
+    {
+      "commandId": "gesture-9",
+      "stepId": "step_denied",
+      "type": "remove_step"
+    },
+    {
+      "commandId": "gesture-10",
+      "stepId": "step_validate",
+      "targetIndex": 2,
+      "targetSequence": {
+        "kind": "behavior_body"
+      },
+      "type": "move_step"
+    },
+    {
+      "commandId": "gesture-11",
+      "stepId": "step_done",
+      "targetIndex": 0,
+      "targetSequence": {
+        "kind": "behavior_body"
+      },
+      "type": "move_step"
+    },
+    {
+      "commandId": "gesture-12",
+      "stepId": "step_done",
+      "targetIndex": 0,
+      "targetSequence": {
+        "decisionId": "decision_auth",
+        "kind": "decision_no"
+      },
+      "type": "move_step"
+    },
+    {
+      "branch": "no",
+      "commandId": "gesture-13",
+      "decisionId": "decision_auth",
+      "steps": [
+        {
+          "outcomeKind": "failure",
+          "title": "Decline",
+          "type": "outcome"
+        }
+      ],
+      "type": "replace_decision_branch"
+    },
+    {
+      "commandId": "gesture-14",
+      "patch": {
+        "description": null,
+        "title": "Process card payment"
+      },
+      "type": "update_behavior"
+    }
+  ],
+  "description": "Golden BehaviorCommand[] for every DRAKON gesture kind. Commands are numbered gesture-1..n in order by buildGestures.",
+  "gestures": [
+    {
+      "input": {
+        "title": "Log attempt",
+        "type": "action"
+      },
+      "kind": "insertStep",
+      "target": {
+        "anchor": {
+          "index": 0,
+          "sequence": {
+            "kind": "behavior_body"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "title": "Notify fraud desk",
+        "type": "call"
+      },
+      "kind": "insertStep",
+      "target": {
+        "anchor": {
+          "index": 1,
+          "sequence": {
+            "decisionId": "decision_auth",
+            "kind": "decision_no"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "outcomeKind": "success",
+        "title": "Charged",
+        "type": "outcome"
+      },
+      "kind": "insertStep",
+      "target": {
+        "anchor": {
+          "index": 1,
+          "sequence": {
+            "kind": "loop_body",
+            "loopId": "loop_retry"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "no": [],
+        "question": "Receipt requested?",
+        "type": "decision",
+        "yes": [
+          {
+            "title": "Email receipt",
+            "type": "action"
+          }
+        ]
+      },
+      "kind": "insertStep",
+      "target": {
+        "anchor": {
+          "index": 3,
+          "sequence": {
+            "kind": "behavior_body"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "body": [
+          {
+            "title": "Check status",
+            "type": "action"
+          }
+        ],
+        "title": "Poll status",
+        "type": "loop"
+      },
+      "kind": "insertStep",
+      "target": {
+        "anchor": {
+          "index": 0,
+          "sequence": {
+            "decisionId": "decision_auth",
+            "kind": "decision_yes"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "intent": "Reject malformed input",
+        "stepType": "action",
+        "title": "Validate card payment"
+      },
+      "kind": "editStep",
+      "target": {
+        "stepId": "step_validate"
+      }
+    },
+    {
+      "input": {
+        "question": "Payment authorized?",
+        "stepType": "decision"
+      },
+      "kind": "editStep",
+      "target": {
+        "stepId": "decision_auth"
+      }
+    },
+    {
+      "input": {
+        "condition": "Gateway returns 503",
+        "stepType": "loop"
+      },
+      "kind": "editStep",
+      "target": {
+        "stepId": "loop_retry"
+      }
+    },
+    {
+      "kind": "removeStep",
+      "target": {
+        "stepId": "step_denied"
+      }
+    },
+    {
+      "kind": "moveStep",
+      "target": {
+        "anchor": {
+          "index": 3,
+          "sequence": {
+            "kind": "behavior_body"
+          }
+        },
+        "stepId": "step_validate"
+      }
+    },
+    {
+      "kind": "moveStep",
+      "target": {
+        "anchor": {
+          "index": 0,
+          "sequence": {
+            "kind": "behavior_body"
+          }
+        },
+        "stepId": "step_done"
+      }
+    },
+    {
+      "kind": "moveStep",
+      "target": {
+        "anchor": {
+          "index": 0,
+          "sequence": {
+            "decisionId": "decision_auth",
+            "kind": "decision_no"
+          }
+        },
+        "stepId": "step_done"
+      }
+    },
+    {
+      "input": {
+        "steps": [
+          {
+            "outcomeKind": "failure",
+            "title": "Decline",
+            "type": "outcome"
+          }
+        ]
+      },
+      "kind": "replaceDecisionBranch",
+      "target": {
+        "branch": "no",
+        "decisionId": "decision_auth"
+      }
+    },
+    {
+      "input": {
+        "description": null,
+        "title": "Process card payment"
+      },
+      "kind": "editBehavior",
+      "target": {}
+    }
+  ],
+  "model": {
+    "abstractionLevel": null,
+    "assumptions": [],
+    "body": [
+      {
+        "acceptanceCriteria": [],
+        "confidence": null,
+        "id": "step_validate",
+        "intent": null,
+        "invariants": [],
+        "sourceRefs": [],
+        "title": "Validate payment",
+        "type": "action"
+      },
+      {
+        "acceptanceCriteria": [],
+        "confidence": null,
+        "id": "decision_auth",
+        "no": [
+          {
+            "acceptanceCriteria": [],
+            "confidence": null,
+            "id": "step_denied",
+            "outcomeKind": "failure",
+            "sourceRefs": [],
+            "title": "Deny",
+            "type": "outcome"
+          }
+        ],
+        "question": "Authorized?",
+        "sourceRefs": [],
+        "type": "decision",
+        "yes": [
+          {
+            "acceptanceCriteria": [],
+            "body": [
+              {
+                "acceptanceCriteria": [],
+                "behaviorRef": null,
+                "confidence": null,
+                "id": "step_charge",
+                "sourceRefs": [],
+                "title": "Charge gateway",
+                "type": "call"
+              }
+            ],
+            "condition": "Gateway unavailable",
+            "confidence": null,
+            "id": "loop_retry",
+            "maxIterations": 3,
+            "sourceRefs": [],
+            "title": "Retry charge",
+            "type": "loop"
+          }
+        ]
+      },
+      {
+        "acceptanceCriteria": [],
+        "confidence": null,
+        "id": "step_done",
+        "outcomeKind": "return",
+        "sourceRefs": [],
+        "title": "Return receipt",
+        "type": "outcome"
+      }
+    ],
+    "description": "Charge once and report the result",
+    "id": "behavior_fixture",
+    "revision": "0000000000000000000000000000000000000000000000000000000000000000",
+    "schemaVersion": 1,
+    "title": "Process payment",
+    "unresolvedQuestions": []
+  }
+}
