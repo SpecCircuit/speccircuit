@@ -27,9 +27,9 @@ export function Layout({ route, children }: { route: string; children: ReactNode
     <AppShell
       brand={
         <a className="brand" href="#/prs">
-          <span className="brand__mark">AO</span>
+          <span className="brand__mark">SC</span>
           <span>
-            <strong>speccircuit</strong>
+            <strong>SpecCircuit</strong>
             <small>Control plane</small>
           </span>
         </a>
