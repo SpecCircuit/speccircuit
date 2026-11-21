@@ -18,6 +18,7 @@ from speccircuit_adapters.migrations import MigrationError, require_head
 from speccircuit_adapters.program import withdraw_run
 from speccircuit_core.sqlite import connect_sqlite, sqlite_path
 
+from .about import add_version_argument
 from .config import Settings
 
 _HEADER_PREFIX = "<!-- speccircuit-knowledge: "
@@ -374,6 +375,7 @@ def _parser() -> argparse.ArgumentParser:
         prog="speccircuit-delete-run",
         description="Irreversibly delete one complete run and its attributable local data.",
     )
+    add_version_argument(parser)
     parser.add_argument("run_id", help="Exact run ID; partial deletion is not supported")
     return parser
 

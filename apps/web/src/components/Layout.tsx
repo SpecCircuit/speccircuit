@@ -41,7 +41,15 @@ export function Layout({ route, children }: { route: string; children: ReactNode
       }))}
       utility={<StatusIndicator announce state={healthState}>API · {healthStatus}</StatusIndicator>}
     >
-      <div className="main">{children}</div>
+      <div className="main">
+        {children}
+        <footer className="credit">
+          <a href="https://github.com/SpecCircuit/speccircuit" target="_blank" rel="noreferrer">
+            SpecCircuit
+          </a>{" "}
+          by Anton Nikiforov · Apache-2.0
+        </footer>
+      </div>
     </AppShell>
   );
 }

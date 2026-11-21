@@ -11,6 +11,7 @@ from uuid import uuid4
 from speccircuit_core.behavior import compute_comparison_content_sha
 from speccircuit_pr_review import PrReviewArtifactStore
 
+from .about import add_version_argument
 from .bootstrap import build_container
 from .config import Settings
 from .verification_view import build_verification_view
@@ -23,6 +24,7 @@ def _parser() -> argparse.ArgumentParser:
             "Compare two refs in an approved local Git repository without checkout."
         ),
     )
+    add_version_argument(parser)
     parser.add_argument("--repository-path", required=True)
     parser.add_argument("--base-ref", required=True)
     parser.add_argument("--head-ref", required=True)

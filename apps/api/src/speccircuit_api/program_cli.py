@@ -38,6 +38,7 @@ from speccircuit_program.text import (
     render_transaction,
 )
 
+from .about import add_version_argument
 from .config import Settings
 from .program_binding import ProgramBinding, ProgramServices
 from .program_routes import TransactionSubmission, build_transaction
@@ -106,6 +107,7 @@ def _transaction_file(path: str) -> TransactionSubmission:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="speccircuit-program", description=__doc__.split("\n")[0])
+    add_version_argument(parser)
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
     commands = parser.add_subparsers(dest="command", required=True)
 

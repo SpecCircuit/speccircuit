@@ -174,5 +174,7 @@ Questions go to
 [GitHub Issues](https://github.com/SpecCircuit/speccircuit/issues); see
 [SUPPORT.md](SUPPORT.md), [CONTRIBUTING.md](CONTRIBUTING.md), and, for vulnerabilities,
 [SECURITY.md](SECURITY.md). Interfaces and stored data may change between minor versions
-([versioning policy](CHANGELOG.md#versioning-policy)). Licensed under
-[Apache-2.0](LICENSE).
+([versioning policy](CHANGELOG.md#versioning-policy)).
+
+SpecCircuit is by Anton Nikiforov and licensed under [Apache-2.0](LICENSE). The name and
+logo are covered by the [trademark policy](TRADEMARKS.md).

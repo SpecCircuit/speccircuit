@@ -31,6 +31,7 @@ from speccircuit_adapters.migrations import (
 )
 from speccircuit_core.sqlite import sqlite_path
 
+from .about import add_version_argument
 from .config import Settings
 
 _INTEGRITY_ERRORS = (BackupVerificationError, MigrationIntegrityError)
@@ -64,6 +65,7 @@ def _parser() -> argparse.ArgumentParser:
         prog="speccircuit-db",
         description="Inspect, back up, upgrade, verify, and restore the SpecCircuit database.",
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--database",
         help="SQLite file to operate on (default: the file in SPECCIRCUIT_DATABASE_URL)",

@@ -26,6 +26,7 @@ from speccircuit_adapters.program import PROJECT_DELETE_ORDER
 from speccircuit_core.program import PublicationRecord
 from speccircuit_core.sqlite import connect_sqlite, sqlite_path
 
+from .about import add_version_argument
 from .config import Settings
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
@@ -178,6 +179,7 @@ def _parser() -> argparse.ArgumentParser:
             "Provider-side comments and checks are listed for manual cleanup, never deleted."
         ),
     )
+    add_version_argument(parser)
     parser.add_argument("project_id", help="Exact project ID")
     parser.add_argument(
         "--operator",

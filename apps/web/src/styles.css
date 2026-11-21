@@ -23,6 +23,8 @@ a { color: var(--mild-color-action); text-underline-offset: 3px; }
 .brand strong, .brand small { display: block; }
 .brand small { margin-top: var(--mild-space-1); color: var(--mild-color-text-muted); font-size: var(--mild-font-size-xs); }
 .main { display: grid; gap: var(--mild-space-6); width: 100%; padding-bottom: var(--mild-space-12); }
+.credit { margin-top: var(--mild-space-6); color: var(--mild-color-text-muted); font-size: var(--mild-font-size-xs); }
+.credit a { color: inherit; }
 
 .page-header { margin-bottom: var(--mild-space-2); }
 .detail-header { display: grid; gap: var(--mild-space-3); }

@@ -35,12 +35,14 @@ from speccircuit_pr_review.review_evaluation import (
     score_cases,
 )
 
+from .about import add_version_argument
 from .bootstrap import AppContainer, build_container
 from .config import Settings
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="speccircuit-eval", description=__doc__.splitlines()[0])
+    add_version_argument(parser)
     commands = parser.add_subparsers(dest="command", required=True)
 
     export = commands.add_parser("export", help="Write a case from a recorded run.")

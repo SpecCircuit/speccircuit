@@ -31,6 +31,7 @@ from speccircuit_core.ports import (
 )
 from speccircuit_pr_review import PrReviewArtifactStore
 
+from .about import add_version_argument
 from .bootstrap import AppContainer, build_container
 from .config import Settings
 from .validation import validate_pr_url
@@ -108,6 +109,7 @@ def _parser() -> argparse.ArgumentParser:
         prog="python -m speccircuit_api.acceptance",
         description="Run an approved PR through the configured real VCS and Foundry providers.",
     )
+    add_version_argument(parser)
     parser.add_argument("--pr-url", required=True)
     parser.add_argument("--confirm-live-providers", action="store_true")
     parser.add_argument("--require-priced-cost", action="store_true")

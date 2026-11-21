@@ -16,6 +16,7 @@ import json
 import sys
 
 from speccircuit_adapters.migrations import require_head
+from speccircuit_api.about import add_version_argument
 from speccircuit_api.config import Settings
 from speccircuit_core.runtime import SQLitePromptStore
 from speccircuit_core.sqlite import sqlite_path
@@ -65,6 +66,7 @@ def _render(body: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    add_version_argument(parser)
     sub = parser.add_subparsers(dest="command", required=True)
 
     for name in ("list", "show", "purge"):

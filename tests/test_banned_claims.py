@@ -21,6 +21,7 @@ _SCANNED = (
     "SECURITY.md",
     "CONTRIBUTING.md",
     "CHANGELOG.md",
+    "TRADEMARKS.md",
     "NOTICE",
     "docs",
     "apps/web/src",
