@@ -225,6 +225,16 @@ def test_review_prompt_asks_for_a_suggested_change(tmp_path) -> None:
     assert "suggested_change" in llm.requests[0].system
 
 
+def test_review_prompt_asks_for_the_precedent_behind_a_suggested_change(tmp_path) -> None:
+    orchestrator, vcs, llm, *_rest = make_orchestrator(tmp_path / "review.sqlite")
+
+    orchestrator.start(vcs.metadata.url, run_id="suggested-precedent")
+
+    system = llm.requests[0].system
+    assert "model the replacement on an existing line" in system
+    assert 'Add "precedent": true to the entry for the existing line' in system
+
+
 def test_collect_keeps_guidance_on_the_path_to_a_change_and_drops_copies() -> None:
     guidance = "Run scripts with pnpm.\n"
     vcs = _with_rules(

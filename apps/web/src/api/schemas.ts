@@ -681,6 +681,7 @@ export const CitationSchema = z
     quote: z.string(),
     status: z.string().default("unchecked"),
     cited_line: z.number().nullable().optional(),
+    precedent: z.boolean().nullable().optional(),
   })
   .passthrough();
 

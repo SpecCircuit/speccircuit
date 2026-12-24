@@ -13,8 +13,9 @@ uv run speccircuit-eval export --run <run-id> --name pr-101 --out evaluation/rev
 #    {"schema_version": 1, "ground_truth_complete": true,
 #     "expected_defects": [{"id": "E1", "description": "...", "anchor": "src/a.ts:40"}]}
 
-# 3. Label every finding of every run in the case.
-uv run speccircuit-eval label evaluation/review-findings/cases/pr-101.json 1a2b3c4d-2 accepted --matches E1
+# 3. Label every finding of every run in the case. For an accepted finding that proposed
+#    an edit, also say whether that edit works as written: --fix correct or --fix wrong.
+uv run speccircuit-eval label evaluation/review-findings/cases/pr-101.json 1a2b3c4d-2 accepted --matches E1 --fix wrong
 uv run speccircuit-eval label evaluation/review-findings/cases/pr-101.json 1a2b3c4d-3 rejected --note "guarded upstream"
 
 # 4. After changing the review, replay the case: the same revisions, response cache off,
@@ -33,14 +34,22 @@ so a replay under a new profile never blends into the old one's numbers.
 | Metric | Definition |
 |---|---|
 | accepted precision | accepted ÷ (accepted + rejected); unlabelled findings are excluded, and `label_coverage` says how many were labelled |
+| correct-fix rate | fixes judged `correct` ÷ (`correct` + `wrong`), over accepted findings that proposed an edit; `fix_coverage` says how many of those edits were judged |
 | known-defect recall | expected defects an accepted finding `matches`, over cases whose `ground_truth_complete` is true; other cases add nothing to either side |
 | duplicate rate | findings labelled `duplicate` ÷ all findings |
 | complete-report rate | runs whose Code review had no gaps ÷ runs |
 | cost per accepted finding | the cohort's recorded model cost ÷ its accepted findings |
 
-Precision and the duplicate rate are also reported per finding category, so recovering
-convention nits cannot hide a drop in correctness. Any metric whose denominator is zero
-is `null`.
+Precision, the correct-fix rate, and the duplicate rate are also reported per finding
+category, so recovering convention nits cannot hide a drop in correctness. Any metric
+whose denominator is zero is `null`.
+
+A fix is `correct` when the suggested change, applied as written, removes the defect and
+passes the repository's own checks: its type check, its linters with their autofixes, its
+formatter. A finding can name a real defect and still propose an edit that fails them, so
+the fix verdict is separate from `accepted`, and is cleared when the label changes to
+anything else. A case exported before fix verdicts existed does not record which findings
+proposed an edit; such a finding counts toward the rate only once it is given a verdict.
 
 ## Keeping cases honest
 

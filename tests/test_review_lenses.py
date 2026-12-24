@@ -60,7 +60,8 @@ def test_ui_lens_follows_code_that_computes_titles_and_i18n_follows_translated_l
     plain = _diff("web/IconUtils.ts", "export const size = 16;")
 
     assert _names(title, ["web/Icon.tsx"]) == ["ui_interaction_a11y"]
-    assert _names(lookup, ["web/IconUtils.ts"]) == ["i18n"]
+    # The new case is also a branch a test should reach.
+    assert _names(lookup, ["web/IconUtils.ts"]) == ["i18n", "untested_behavior"]
     assert _names(plain, ["web/IconUtils.ts"]) == []
 
 
@@ -361,6 +362,118 @@ def test_trust_boundary_checklist_composes_writable_paths_with_executors() -> No
     assert "Writable paths that reach execution" in text
     assert "Settings the sandbox keeps" in text
     assert "Sibling parity" in text
+
+
+def test_access_gating_lens_follows_privilege_selectors_roles_and_decorators() -> None:
+    cases = {
+        "web/rbacUtils.ts": "export const canCreateTickets = check('tickets', 'create');",
+        "web/Findings.tsx": "const hasDeleteAccess = useSelector(contextPermissions.canDelete);",
+        "web/Toolbar.tsx": "if (user.roles.includes('auditor')) {",
+        "web/Menu.tsx": "const visible = role === 'admin';",
+        "web/guard.ts": "if (!isAuthorized) throw new ForbiddenError();",
+        "web/client.ts": "if (response.status === 401) throw new UnauthorizedError();",
+        "svc/views.py": "@permission_required('reports.delete')",
+        "svc/policy.py": "if not request.user.has_perm('reports.view'):",
+    }
+    for path, line in cases.items():
+        assert "access_gating" in _names(_diff(path, line), [path]), path
+
+
+def test_access_gating_lens_leaves_sandbox_profiles_aria_roles_tests_and_prose() -> None:
+    profile = _diff("scripts/profile.ts", "  permissions: {allow: [`Bash(${SCRIPT}/capture *)`]},")
+    aria = _diff("web/Pill.tsx", '<span role="button" tabIndex={0} />')
+    header = _diff("web/api.ts", "headers.Authorization = `Bearer ${token}`;")
+    cancel = _diff("web/Dialog.tsx", "const cancelLabel = canceled ? 'Closed' : 'Cancel';")
+    test = _diff("web/rbacUtils.test.ts", "expect(canCreateTickets(state)).toBe(true);")
+    prose = _diff("docs/roles.md", "Call hasRole() before canDelete.")
+
+    assert _names(profile, ["scripts/profile.ts"]) == ["trust_boundary"]
+    for line in (
+        "options.permissionMode = 'bypassPermissions';",
+        "const agent = {dangerouslySkipPermissions: true};",
+        "setPermissionMode(mode);",
+        "tool_permissions = load_profile()",
+    ):
+        assert "access_gating" not in _names(_diff("scripts/agent.ts", line), ["scripts/agent.ts"])
+    assert "access_gating" not in _names(aria, ["web/Pill.tsx"])
+    assert "access_gating" not in _names(header, ["web/api.ts"])
+    assert "access_gating" not in _names(cancel, ["web/Dialog.tsx"])
+    assert "access_gating" not in _names(test, ["web/rbacUtils.test.ts"])
+    assert _names(prose, ["docs/roles.md"]) == []
+
+
+def test_access_gating_checklist_walks_users_doors_and_what_a_hidden_control_showed() -> None:
+    path = "web/rbacUtils.ts"
+    lenses = select_lenses(
+        _diff(path, "export const canCreateTickets = check('tickets', 'create');"), [path], {}
+    )
+    text = lens_prompt(lenses)
+
+    assert [lens.name for lens in lenses] == ["access_gating", "untested_behavior"]
+    assert "(access_gating, untested_behavior)" in text
+    assert "Who changes" in text
+    assert "When the privilege is absent" in text
+    assert "Every entry point" in text
+    assert "a tab or route reached by URL" in text
+    assert "gate that exists only in the user interface is a security finding" in text
+    assert "Seeing against doing" in text
+    assert "only place it is shown" in text
+    assert "The state picks the privilege" in text
+    assert "Tests per privilege" in text
+
+
+def test_untested_behavior_lens_follows_added_decisions_but_not_declarations() -> None:
+    cases = {
+        "web/List.tsx": "{canMark && <Bookmark />}",
+        "web/page.ts": "const size = request.cursor ? pageSize : firstPageSize;",
+        "web/load.ts": "} catch (error) {",
+        "web/Button.tsx": "<Button disabled={!hasCreateAccess} />",
+        "web/name.ts": "const label = name ?? fallback;",
+        "web/size.ts": "  ? pageSize",
+        "svc/flow.py": "    if not rows:",
+        "scripts/run.sh": "elif [ -z \"$TARGET\" ]; then",
+    }
+    for path, line in cases.items():
+        assert "untested_behavior" in _names(_diff(path, line), [path]), path
+
+    declaration = _diff("web/format.ts", "export const pad = (value: string) => value.trim();")
+    optional = _diff("web/types.ts", "  label?: string;", "  pattern = /(?:a|b)+/;")
+    remark = _diff(
+        "web/load.ts",
+        "// Use it if the list is empty.",
+        "/* Retries stop while offline,",
+        " * or else after the third failure. */",
+        "import {when} from './case';",
+    )
+    note = _diff("svc/flow.py", "    # Skipped if the row is gone.")
+    call = _diff("web/api.ts", "return fetch(url).then(parse);")
+    test = _diff("web/List.test.tsx", "if (rows.length) expect(rows[0]).toBeVisible();")
+    style = _diff("web/List.css", ".row { color: red; }")
+    prose = _diff("docs/guide.md", "Use it if the list is empty.")
+
+    assert "untested_behavior" not in _names(declaration, ["web/format.ts"])
+    assert "untested_behavior" not in _names(optional, ["web/types.ts"])
+    assert "untested_behavior" not in _names(remark, ["web/load.ts"])
+    assert "untested_behavior" not in _names(note, ["svc/flow.py"])
+    assert "untested_behavior" not in _names(call, ["web/api.ts"])
+    assert "untested_behavior" not in _names(test, ["web/List.test.tsx"])
+    assert "untested_behavior" not in _names(style, ["web/List.css"])
+    assert _names(prose, ["docs/guide.md"]) == []
+
+
+def test_untested_behavior_checklist_turns_an_untested_behavior_into_a_finding() -> None:
+    path = "web/page.ts"
+    lenses = select_lenses(_diff(path, "if (!request.cursor) return first();"), [path], {})
+    text = lens_prompt(lenses)
+
+    assert [lens.name for lens in lenses] == ["untested_behavior"]
+    assert "List the behaviors" in text
+    assert "error, fallback, and denial paths" in text
+    assert "file beside each changed source" in text
+    assert "opened covers nothing" in text
+    assert "Would that test fail?" in text
+    assert "missing_tests finding, severity low" in text
+    assert "sentence in the summary or a note on a clean verdict" in text
 
 
 def test_lenses_only_read_the_scoped_files() -> None:

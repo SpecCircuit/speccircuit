@@ -78,8 +78,9 @@ from .left_behind import (
     left_behind_prompt,
     left_behind_summary,
 )
-from .lenses import lens_prompt, select_lenses
+from .lenses import is_test_path, lens_prompt, select_lenses
 from .libraries import LockfileLibrarySource
+from .nearby_tests import paired_tests, paired_tests_prompt
 from .partition import (
     ReviewUnit,
     coverage_output,
@@ -110,6 +111,7 @@ from .sources import (
     collect_dependent_sources,
     collect_source_snapshot,
 )
+from .suggestions import label_unbacked_suggestions
 from .validation import validate_review, validation_summary
 from .verification_stage import (
     ProtectedRequirementsNotSatisfied,
@@ -150,7 +152,8 @@ TRUST_BOUNDARY = (
     "finding, with category security."
 )
 REFUTATION_CHALLENGE = (
-    "Before this review is final, try to refute it, then look for what it missed.\n\n"
+    "Before this review is final, try to refute it, look for what it missed, then test "
+    "the fixes it proposes.\n\n"
     "Refute: list every invariant, guarantee, and clean verdict your summary and "
     "explanations assert, such as 'sums to the total', 'always a subset', 'never "
     "negative', or a category or file found clean. For each, build the input most likely "
@@ -166,25 +169,50 @@ REFUTATION_CHALLENGE = (
     "Hunt: compare list_changed_files with what you actually opened. Read every changed "
     "file and function in your scope you have not read or only skimmed, starting with "
     "the largest, and apply the same checks to it.\n\n"
+    "Fix: take each suggested_change that gives replacement code and search the "
+    "repository for the form it introduces. If the repository never writes it that way "
+    "and the lines next to the change do the same job another way, rewrite the suggestion "
+    "in their way and mark the line you copied with \"precedent\": true in evidence. If "
+    "the form has to be new, look for a rule on it in the repository's lint and formatter "
+    "configuration, and put what you could not check in unverified. A suggestion that "
+    "restores what a commit message or description says was written, when the diff shows "
+    "something else, is unsafe until you know what rewrote it.\n\n"
     "Add a finding for every claim you break and every defect the hunt turns up, drop or "
-    "lower any finding the check disproves, and correct the summary. Then return the "
+    "lower any finding the check disproves, replace any suggested_change the fix check "
+    "overturns, and correct the summary. Then return the "
     "complete revised ReviewResult JSON with every finding you keep, not only the new "
     "ones."
 )
 
 
-def refutation_challenge(scope: Sequence[str]):
-    """The challenge for one review scope, naming the scoped files not yet opened."""
+def _listed(paths: Sequence[str]) -> str:
+    return ", ".join(paths[:40]) + (" and more" if len(paths) > 40 else "")
+
+
+def refutation_challenge(scope: Sequence[str], tests: Sequence[str] = ()):
+    """The challenge for one review scope, naming what it has not opened yet.
+
+    ``scope`` are the files that need a verdict. ``tests`` are the changed tests read as
+    context: an unread one is named too, since a test nobody opened is not coverage.
+    """
 
     def challenge(opened: frozenset[str]) -> str:
+        text = REFUTATION_CHALLENGE
         unread = [path for path in scope if path not in opened]
-        if not unread:
-            return REFUTATION_CHALLENGE
-        listed = ", ".join(unread[:40]) + (" and more" if len(unread) > 40 else "")
-        return (
-            f"{REFUTATION_CHALLENGE}\n\nYou have not opened these files in your scope "
-            f"with get_diff_hunk or get_file: {listed}. Read them before you answer."
-        )
+        if unread:
+            text += (
+                "\n\nYou have not opened these files in your scope with get_diff_hunk or "
+                f"get_file: {_listed(unread)}. Read them before you answer."
+            )
+        unread_tests = [path for path in tests if path not in opened]
+        if unread_tests:
+            text += (
+                f"\n\nYou have not opened these changed tests: {_listed(unread_tests)}. A "
+                "test you did not open supports no verdict and counts as coverage for "
+                "nothing. Read the ones your verdicts or your account of what is tested "
+                "rely on, and do not call a test you leave unread clean."
+            )
+        return text
 
     return challenge
 
@@ -1218,7 +1246,10 @@ class PrReviewOrchestrator:
             "reproduction, and optional proposed_checks. "
             "suggested_change is the concrete edit that resolves the finding: name what to "
             "change and to what, quoting the replacement code or text when it is short. "
-            "Omit it for a reviewer_question or when the right fix is unclear. category is "
+            "Write replacement code the way the repository already writes it: search for "
+            "the form you are about to propose and model the replacement on an existing "
+            "line. Omit it for a reviewer_question or when the right fix is unclear. "
+            "category is "
             "one of correctness, missing_tests, architecture, performance, security, "
             "unclear_code, reviewer_question, conventions; severity is one of info, low, "
             "medium, high, critical; lines is a [start, end] pair; confidence is a number "
@@ -1258,7 +1289,9 @@ class PrReviewOrchestrator:
             "the code on that line copied exactly from get_file output (one line, the "
             "distinctive part). Product code looks each quote up in the reviewed revision "
             "and corrects the line or marks the citation not found, so cite only what you "
-            "read and quote it verbatim.\n\n"
+            "read and quote it verbatim. Add \"precedent\": true to the entry for the "
+            "existing line your suggested_change is modeled on; replacement code with no "
+            "precedent that checks out is shown to the reader as unchecked.\n\n"
             "reproduction, when the defect can be shown by hand, is the shortest recipe: "
             "the exact command or input and the output that proves it, in one or two "
             "lines. You cannot run anything, so never write that you ran, executed, "
@@ -1340,10 +1373,21 @@ class PrReviewOrchestrator:
                 withhold_unanchored=profile.reporting.withhold_unanchored,
                 withhold_unsupported=profile.reporting.withhold_unsupported,
             )
-            return profile.reporting.apply(sanitize_result(validated, link_hosts))
+            return profile.reporting.apply(
+                sanitize_result(label_unbacked_suggestions(validated), link_hosts)
+            )
 
         def boost_for(unit: ReviewUnit | None) -> int:
             return boost_calls if unit is not None and unit.label in boosted_units else 0
+
+        def changed_tests(unit: ReviewUnit | None) -> tuple[str, ...]:
+            if unit is None:
+                return ()
+            return tuple(
+                path
+                for path in unit.related
+                if is_test_path(path) or profile.vocabulary.is_test(path)
+            )
 
         def runtime_for(
             unit: ReviewUnit | None, *, partial: bool, unit_tools: RuntimeTools
@@ -1370,7 +1414,7 @@ class PrReviewOrchestrator:
                 temperature=config.temperature,
                 min_evidence_calls=config.min_evidence_calls,
                 max_gate_retries=config.max_gate_retries,
-                challenge=refutation_challenge(scope),
+                challenge=refutation_challenge(scope, changed_tests(unit)),
                 challenge_rounds=config.refutation_rounds,
                 challenge_reserve_fraction=config.challenge_reserve_fraction,
                 challenge_reserve_min=config.challenge_reserve_min,
@@ -1438,6 +1482,14 @@ class PrReviewOrchestrator:
             placed = {id(hint) for scoped in unit_hints for hint in scoped}
             unit_hints[0] = (*unit_hints[0], *(hint for hint in hints if id(hint) not in placed))
 
+        changed_now = [changed.path for changed in diff.files if changed.status != "deleted"]
+        # Without a repository index, only the snapshot and the change itself are known.
+        repository_paths = (
+            repository_search.paths()
+            if repository_search is not None
+            else (*head_snapshot.sources, *changed_now)
+        )
+
         def with_hazards(text: str, index: int) -> str:
             sections = [text]
             shared = [path for path in scopes[index] if profile.vocabulary.is_shared(path)]
@@ -1447,6 +1499,12 @@ class PrReviewOrchestrator:
                 lens.name == "design_fit" for lens in unit_lenses[index]
             ):
                 sections.append(shared_packages_prompt(profile.vocabulary.shared_components))
+            if any(lens.name == "untested_behavior" for lens in unit_lenses[index]):
+                beside = paired_tests_prompt(
+                    paired_tests(scopes[index], repository_paths), changed_now
+                )
+                if beside:
+                    sections.append(beside)
             hazards = regex_hazard_prompt(unit_hazards[index])
             if hazards:
                 sections.append(hazards)

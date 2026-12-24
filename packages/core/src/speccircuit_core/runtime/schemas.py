@@ -94,6 +94,9 @@ class Citation(BaseModel):
     is at or near the cited line, ``moved`` when it was found elsewhere (``line`` then
     holds the corrected line and ``cited_line`` the reviewer's), ``not_found`` when the
     quote is not in the file.
+
+    ``precedent`` is the reviewer's claim that this existing line is what the finding's
+    ``suggested_change`` is modeled on. It is checked like any other citation.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
@@ -105,6 +108,7 @@ class Citation(BaseModel):
     )
     status: CitationStatus = "unchecked"
     cited_line: int | None = Field(default=None, ge=1)
+    precedent: bool = False
 
     @field_validator("path", mode="before")
     @classmethod

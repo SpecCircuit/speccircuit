@@ -1,5 +1,6 @@
 import { Card } from "@mildford/ui";
 import type { Finding, WithheldFinding } from "../api/schemas";
+import { isFoundPrecedent, type Citation } from "../citations";
 import type { ReviewGap } from "./TruncatedReviewUnits";
 import { EmptyState } from "./ApiState";
 import { StatusBadge } from "./StatusBadge";
@@ -52,7 +53,7 @@ export function findingSummary(finding: Finding): string | undefined {
   return breaks?.replace(/^\s*What breaks:\s*/i, "") || undefined;
 }
 
-function citationText(citation: NonNullable<Finding["evidence"]>[number]) {
+function citationText(citation: Citation) {
   const moved = citation.status === "moved" && citation.cited_line != null ? ` (cited as :${citation.cited_line})` : "";
   return `${citation.path}:${citation.line}${moved}`;
 }
@@ -78,7 +79,10 @@ function FindingCard({ finding, note }: { finding: Finding; note?: string }) {
             {finding.evidence.map((citation) => (
               <li key={`${citation.path}:${citation.line}:${citation.quote}`} data-status={citation.status}>
                 <code>{citationText(citation)}</code>{" "}
-                <span className="quiet">{CITATION_LABEL[citation.status] ?? citation.status}</span>
+                <span className="quiet">
+                  {CITATION_LABEL[citation.status] ?? citation.status}
+                  {isFoundPrecedent(citation) && " · the suggested change is modeled on this line"}
+                </span>
                 <pre>{citation.quote}</pre>
               </li>
             ))}

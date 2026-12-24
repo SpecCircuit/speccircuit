@@ -160,7 +160,7 @@ plus the API alone.
 | `verification preflight failed: image_unpinned` | `image.lock.json` is the shipped placeholder | build and pin the image, or set `SPECCIRCUIT_VERIFICATION_MODE=disabled` |
 | `… image_missing` | the pinned digest is not in the API user's Podman store | build the image as that user (images are never pulled) |
 | `… image_digest_profile_mismatch` | the lock digest differs from the profile's `environment.imageDigest` | update the operator profile |
-| `… podman_unavailable` / `podman_not_rootless` | no rootless Podman for the API user | install and configure it, or disable verification |
+| `… podman_unavailable` / `podman_not_rootless` | no rootless Podman for the API user; on macOS, often an installed Podman whose machine is stopped (it does not restart after a reboot) | on macOS run `podman machine start` first; otherwise install and configure it, or disable verification |
 | `… protected_resource_*` | the profile/policy root is relative, a symlink, world-writable, or malformed | fix the protected root |
 | `… limit_override_exceeds_profile_*` | `SPECCIRCUIT_VERIFICATION_LIMIT_OVERRIDES` loosens a limit | overrides may only tighten limits |
 | `SPECCIRCUIT_VERIFICATION_MODE=blocking requires an explicit … allowlist` | blocking without repositories | set `SPECCIRCUIT_VERIFICATION_BLOCKING_REPOSITORIES` |

@@ -6,7 +6,7 @@ import json
 
 from speccircuit_core.events import EventType
 from speccircuit_core.models import LLMContent, LLMTurn, LLMUsage
-from speccircuit_core.runtime import ReviewFinding, ReviewResult
+from speccircuit_core.runtime import Citation, ReviewFinding, ReviewResult
 from speccircuit_pr_review.citations import RUN_CLAIM_NOTE, check_citations, locate
 from test_pr_review import ScriptedLlm, make_orchestrator, scripted_turns
 
@@ -183,7 +183,17 @@ def test_review_step_records_checked_citations(tmp_path) -> None:
             "quote": "return calculate(value)",
             "status": "moved",
             "cited_line": 3,
+            "precedent": False,
         }
     ]
     assert recorded["summary"] == "run() now returns calculate(value) (service.py:4)."
     assert recorded["explanation"] == "Why: service.py:4 delegates to the helper."
+
+
+def test_a_citation_is_a_precedent_only_when_the_reviewer_marks_it() -> None:
+    plain = Citation.model_validate({"path": "a.py", "line": 1, "quote": "x"})
+    marked = Citation.model_validate({"path": "a.py", "line": 1, "quote": "x", "precedent": True})
+
+    assert plain.precedent is False
+    assert marked.precedent is True
+    assert marked.model_dump(mode="json")["precedent"] is True

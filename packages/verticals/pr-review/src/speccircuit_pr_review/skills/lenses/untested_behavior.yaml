@@ -1,0 +1,41 @@
+name: untested_behavior
+focus: >-
+  The change adds or changes behavior: a branch, a guard, a fallback, a permission or flag
+  check, an error path, a transform of data. Passing tests say nothing about a behavior no
+  test reaches, and the reviewer who has just read the code is the one best placed to say
+  which behaviors those are. For each behavior this change adds or changes, find the test
+  that would notice if it broke. Where there is none, that is a finding, not a remark for
+  the summary.
+checklist:
+  - >-
+    List the behaviors. From the changed lines in your scope, write down up to five
+    behaviors a user or caller can observe, taking error, fallback, and denial paths
+    first and the main path after: "a user without the delete privilege cannot unmark an
+    item", "a request with no cursor returns the first page". A changed condition used in
+    several places is one behavior per place, since each place can be wired wrong
+    separately.
+  - >-
+    Find the test for each. Look in the tests this pull request changes, then in the test
+    file beside each changed source: the same name with a test or spec suffix, a tests or
+    __tests__ directory next to it, or the tests the prompt lists for your scope. Open
+    unchanged ones with get_file, and grep_repo for the name of the changed function,
+    component, or label when no test file sits beside the source. A test you have not
+    opened covers nothing.
+  - >-
+    Would that test fail? For each behavior, revert or invert the changed line in your
+    head and ask whether a test you can name would then fail. A test that stubs the
+    changed function or selector, never gives the code the input that takes the changed
+    branch, sits in a skipped suite, or asserts only that something rendered does not
+    count. When one does count, name it and the input it uses.
+  - >-
+    Report the rest together. The behaviors with no test that would fail are one
+    missing_tests finding, severity low, anchored to the changed line of the first of
+    them. Name each behavior, where it lives, and the test that would cover it: the file
+    it belongs in and the input it needs. Use medium when an untested behavior decides
+    who may do something, or deletes or sends data. Never leave an untested behavior as a
+    sentence in the summary or a note on a clean verdict, and do not report a behavior
+    this pull request neither added nor changed.
+  - >-
+    Say what you did not check. When the change has more behaviors than you listed, or a
+    test file you needed could not be opened, name them in the finding's unverified list,
+    or in the summary when there is no finding.

@@ -92,8 +92,8 @@ left_behind = true             # leads for removed values unchanged code still h
 ```
 
 Built-in lenses: `react_async_state`, `ui_interaction_a11y`, `i18n`, `trust_boundary`,
-`transformation_semantics`, `regex`, `data_contract`, `design_fit`, `test_quality`,
-`conventions`.
+`access_gating`, `transformation_semantics`, `regex`, `data_contract`, `design_fit`,
+`test_quality`, `untested_behavior`, `conventions`.
 Custom lenses run after the built-ins and before `conventions`; they accumulate down an
 `extends` chain, and a child redefines one by reusing its name.
 

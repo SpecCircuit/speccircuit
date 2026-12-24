@@ -45,11 +45,13 @@ BUILTIN_LENSES = (
     "ui_interaction_a11y",
     "i18n",
     "trust_boundary",
+    "access_gating",
     "transformation_semantics",
     "regex",
     "data_contract",
     "design_fit",
     "test_quality",
+    "untested_behavior",
     "conventions",
 )
 # Depth presets set review budgets together; a profile's [review] table overrides any one.

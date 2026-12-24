@@ -7,7 +7,15 @@ import pytest
 
 from speccircuit_core.events import EventType, Recorder, SQLiteEventStore
 from speccircuit_core.graph import Node
-from speccircuit_core.models import LLMContent, LLMTurn, LLMUsage, OperationContext, ToolUse
+from speccircuit_core.models import (
+    ChangedFile,
+    LLMContent,
+    LLMTurn,
+    LLMUsage,
+    OperationContext,
+    PRDiff,
+    ToolUse,
+)
 from speccircuit_core.runtime import AgentRuntime, RuntimeTools, ToolBudget
 from speccircuit_pr_review import PrReviewConfig
 from speccircuit_pr_review.flow import (
@@ -192,6 +200,86 @@ def test_refutation_challenge_names_unread_scoped_files() -> None:
     )
     assert "Hunt: compare list_changed_files" in REFUTATION_CHALLENGE
     assert "rests on the code being tested is not a verdict" in REFUTATION_CHALLENGE
+
+
+def test_refutation_challenge_names_unread_changed_tests() -> None:
+    challenge = refutation_challenge(["web/List.tsx"], ["web/List.test.tsx", "web/api.test.ts"])
+
+    read_all = frozenset({"web/List.tsx", "web/List.test.tsx", "web/api.test.ts"})
+    assert challenge(read_all) == REFUTATION_CHALLENGE
+    text = challenge(frozenset({"web/List.tsx", "web/List.test.tsx"}))
+    assert text.startswith(REFUTATION_CHALLENGE)
+    assert "You have not opened these changed tests: web/api.test.ts." in text
+    assert "counts as coverage for nothing" in text
+    assert "do not call a test you leave unread clean" in text
+    assert "files in your scope" not in text
+    both = challenge(frozenset())
+    assert both.index("files in your scope") < both.index("these changed tests")
+
+
+def test_review_step_names_an_unread_changed_test_in_the_challenge(tmp_path) -> None:
+    tool, final = scripted_turns()
+    orchestrator, vcs, llm, *_rest = make_orchestrator(
+        tmp_path / "review.sqlite", llm=FlowScriptedLlm([tool, final, final])
+    )
+    orchestrator.config = replace(orchestrator.config, refutation_rounds=1)
+    case = "assert run(2) == 4"
+    vcs.files["tests/test_service.py"] = f"{case}\n"
+    vcs.diff = PRDiff(
+        text=vcs.diff.text
+        + "diff --git a/tests/test_service.py b/tests/test_service.py\n"
+        "--- a/tests/test_service.py\n+++ b/tests/test_service.py\n"
+        f"@@ -1,0 +1,1 @@\n+{case}\n",
+        files=(*vcs.diff.files, ChangedFile(path="tests/test_service.py", status="added")),
+    )
+
+    result = orchestrator.start(vcs.metadata.url, run_id="unread-test")
+
+    assert result.status == "completed"
+    challenge = llm.requests[2].messages[-1].content[-1].text
+    assert challenge.startswith(REFUTATION_CHALLENGE)
+    assert "You have not opened these changed tests: tests/test_service.py." in challenge
+
+
+def test_refutation_challenge_tests_the_proposed_fixes() -> None:
+    assert "Fix: take each suggested_change that gives replacement code" in REFUTATION_CHALLENGE
+    assert 'mark the line you copied with "precedent": true' in REFUTATION_CHALLENGE
+    assert "lint and formatter configuration" in REFUTATION_CHALLENGE
+    assert "replace any suggested_change the fix check overturns" in REFUTATION_CHALLENGE
+
+
+def test_correctness_skill_models_a_fix_on_existing_code() -> None:
+    from importlib.resources import files
+
+    import yaml
+
+    skill = yaml.safe_load(
+        files("speccircuit_pr_review").joinpath("skills", "correctness.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    rubric = " ".join(skill["rubric"])
+    assert "Write replacement code the way the repository already writes it" in rubric
+    assert 'add "precedent": true to that line\'s entry in `evidence`' in rubric
+    assert "Look in its lint and formatter configuration" in rubric
+    assert "what the author meant to write, not what the tooling kept" in rubric
+
+
+def test_correctness_skill_reports_untested_behavior_as_a_finding() -> None:
+    from importlib.resources import files
+
+    import yaml
+
+    skill = yaml.safe_load(
+        files("speccircuit_pr_review").joinpath("skills", "correctness.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    coverage = " ".join(skill["coverage"].split())
+    assert "a behavior this change adds or changes that no test would notice breaking" in coverage
+    assert "report it as a finding, not only as a sentence in the summary" in coverage
 
 
 def test_correctness_skill_refuses_tests_as_proof() -> None:
