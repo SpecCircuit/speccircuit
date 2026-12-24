@@ -3,6 +3,7 @@
     speccircuit-eval export --run <run-id> --name <case> --out <dir>
     speccircuit-eval replay <case.json> [--profile <name>]
     speccircuit-eval label <case.json> <finding-id> accepted|rejected|duplicate [--matches E1,E2]
+                           [--fix correct|wrong]
     speccircuit-eval score <case.json>... [--json]
 
 A replay reviews the case's exact revisions with the response cache off and writes
@@ -59,6 +60,11 @@ def _parser() -> argparse.ArgumentParser:
     label.add_argument("finding")
     label.add_argument("label", choices=("accepted", "rejected", "duplicate", "unreviewed"))
     label.add_argument("--matches", default="", help="Comma-separated expected-defect ids.")
+    label.add_argument(
+        "--fix",
+        choices=("correct", "wrong", "unreviewed"),
+        help="Verdict on an accepted finding's suggested change, applied as written.",
+    )
     label.add_argument("--note")
 
     score = commands.add_parser("score", help="Score one or more cases.")
@@ -118,6 +124,8 @@ def _table(report: dict[str, Any]) -> str:
             f"{cohort}: runs {metrics['runs']}, findings {metrics['findings']}, "
             f"precision {shown(metrics['accepted_precision'])} "
             f"(label coverage {shown(metrics['label_coverage'])}), "
+            f"correct fixes {shown(metrics['correct_fix_rate'])} "
+            f"(fix coverage {shown(metrics['fix_coverage'])}), "
             f"recall {shown(metrics['known_defect_recall'])}, "
             f"duplicates {shown(metrics['duplicate_rate'])}, "
             f"complete {shown(metrics['complete_report_rate'])}, "
@@ -137,7 +145,12 @@ def main(
             case = load_case(arguments.case)
             matches = [item.strip() for item in arguments.matches.split(",") if item.strip()]
             label_finding(
-                case, arguments.finding, arguments.label, matches=matches, note=arguments.note
+                case,
+                arguments.finding,
+                arguments.label,
+                matches=matches,
+                note=arguments.note,
+                fix=arguments.fix,
             )
             save_json(arguments.case, case)
             return 0

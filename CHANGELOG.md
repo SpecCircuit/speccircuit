@@ -18,6 +18,19 @@ Every release can be upgraded from the previous one in place with `speccircuit-d
 which takes a verified backup first; rollback is restoring that backup (see the
 [migration runbook](docs/migration-runbook.md)).
 
+## [Unreleased]
+
+### Added
+
+- `speccircuit-eval label --fix correct|wrong` records whether an accepted finding's
+  suggested change works as written, and `score` reports a correct-fix rate with its
+  coverage.
+
+### Changed
+
+- Case files written by `speccircuit-eval` record `suggests_change` and `fix` for each
+  finding; cases written before this still load.
+
 ## [0.0.1]
 
 First public version.

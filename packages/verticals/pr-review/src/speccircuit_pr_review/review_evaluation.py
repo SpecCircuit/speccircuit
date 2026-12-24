@@ -13,6 +13,9 @@ category:
 
 - accepted precision: accepted / (accepted + rejected), unlabelled findings excluded and
   label coverage reported beside it;
+- correct-fix rate: of the accepted findings that proposed an edit and whose edit a
+  person judged, the share judged ``correct``, with fix coverage reported beside it. A
+  finding can name a real defect and still propose an edit that does not work;
 - known-defect recall: expected defects some finding matched, over cases whose ground
   truth is complete only;
 - duplicate rate, complete-report rate, and cost per accepted finding.
@@ -35,6 +38,8 @@ from speccircuit_core.events import Event, EventType
 CASE_SCHEMA_VERSION = 1
 FindingLabel = Literal["unreviewed", "accepted", "rejected", "duplicate"]
 LABELS: tuple[str, ...] = ("unreviewed", "accepted", "rejected", "duplicate")
+FixLabel = Literal["unreviewed", "correct", "wrong"]
+FIX_LABELS: tuple[str, ...] = ("unreviewed", "correct", "wrong")
 
 
 class _Model(BaseModel):
@@ -51,6 +56,11 @@ class CaseFinding(_Model):
     # Expected-defect ids an accepted finding found.
     matches: list[str] = Field(default_factory=list)
     note: str | None = None
+    # Whether the finding proposed an edit; None in a case exported before this was kept.
+    suggests_change: bool | None = None
+    # A person's verdict on that edit, kept only for an accepted finding: applied as
+    # written, does it fix the defect and pass the repository's own checks?
+    fix: FixLabel = "unreviewed"
 
 
 class CaseRun(_Model):
@@ -185,6 +195,7 @@ def case_run(
                 severity=str(finding.get("severity", "")),
                 anchor=finding.get("anchor") or finding.get("file"),
                 summary=str(summary)[:600],
+                suggests_change=bool(finding.get("suggested_change")),
             )
         )
     terminal = next(
@@ -249,12 +260,16 @@ def label_finding(
     *,
     matches: Sequence[str] = (),
     note: str | None = None,
+    fix: FixLabel | None = None,
 ) -> EvaluationCase:
     for run in case.runs:
         for finding in run.findings:
             if finding.id == finding_id:
+                if fix in ("correct", "wrong") and finding.suggests_change is False:
+                    raise ValueError(f"finding {finding_id} proposed no change to judge")
                 finding.label = label
                 finding.matches = list(matches) if label == "accepted" else []
+                finding.fix = fix if fix and label == "accepted" else "unreviewed"
                 finding.note = note
                 return case
     raise KeyError(f"no finding {finding_id} in case {case.name}")
@@ -270,6 +285,7 @@ def _empty() -> dict[str, Any]:
         "complete_runs": 0,
         "findings": 0,
         "labels": {label: 0 for label in LABELS},
+        "fixes": {label: 0 for label in FIX_LABELS},
         "cost": 0.0,
         "expected": 0,
         "found": 0,
@@ -279,12 +295,17 @@ def _empty() -> dict[str, Any]:
 def _metrics(totals: Mapping[str, Any]) -> dict[str, Any]:
     labels = totals["labels"]
     judged = labels["accepted"] + labels["rejected"]
+    fixes = totals["fixes"]
+    judged_fixes = fixes["correct"] + fixes["wrong"]
     return {
         "runs": totals["runs"],
         "findings": totals["findings"],
         "labels": dict(labels),
         "label_coverage": _ratio(totals["findings"] - labels["unreviewed"], totals["findings"]),
         "accepted_precision": _ratio(labels["accepted"], judged),
+        "fixes": dict(fixes),
+        "fix_coverage": _ratio(judged_fixes, sum(fixes.values())),
+        "correct_fix_rate": _ratio(fixes["correct"], judged_fixes),
         "duplicate_rate": _ratio(labels["duplicate"], totals["findings"]),
         "known_defect_recall": _ratio(totals["found"], totals["expected"]),
         "complete_report_rate": _ratio(totals["complete_runs"], totals["runs"]),
@@ -312,9 +333,15 @@ def score_cases(
             totals["cost"] += run.cost
             found: set[str] = set()
             for finding in run.findings:
+                # An accepted finding with an edit to judge: one it is known to have
+                # proposed, or one a person already gave a verdict on.
+                proposes_fix = finding.label == "accepted" and (
+                    bool(finding.suggests_change) or finding.fix != "unreviewed"
+                )
                 for bucket in (totals, categories[run.cohort][finding.category]):
                     bucket["findings"] += 1
                     bucket["labels"][finding.label] += 1
+                    bucket["fixes"][finding.fix] += proposes_fix
                 if finding.label == "accepted":
                     found.update(set(finding.matches) & expected_ids)
             totals["expected"] += len(expected_ids)
@@ -333,7 +360,15 @@ def score_cases(
                     name: {
                         key: value
                         for key, value in _metrics(bucket).items()
-                        if key in {"findings", "labels", "accepted_precision", "duplicate_rate"}
+                        if key
+                        in {
+                            "findings",
+                            "labels",
+                            "accepted_precision",
+                            "fixes",
+                            "correct_fix_rate",
+                            "duplicate_rate",
+                        }
                     }
                     for name, bucket in sorted(categories[cohort].items())
                 },

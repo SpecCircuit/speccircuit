@@ -181,7 +181,8 @@ own `.speccircuit/review.toml`, read from the target branch. See
 ## Measuring review quality
 
 `uv run speccircuit-eval` exports a finished run as a case, lets you label each finding
-accepted, rejected, or duplicate against the defects a person found, replays the case at
-the same revisions after you change a lens, profile, or model, and scores precision,
-recall, duplicates, complete reports, and cost per accepted finding per cohort. See
+accepted, rejected, or duplicate against the defects a person found and each accepted
+finding's suggested change correct or wrong, replays the case at the same revisions after
+you change a lens, profile, or model, and scores precision, correct fixes, recall,
+duplicates, complete reports, and cost per accepted finding per cohort. See
 [evaluation/review-findings](../evaluation/review-findings/README.md).

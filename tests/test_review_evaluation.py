@@ -10,14 +10,17 @@ from speccircuit_api.bootstrap import build_container
 from speccircuit_api.config import Settings
 from speccircuit_api.demo import DEMO_PR_URL
 from speccircuit_api.eval_cli import export_case, main, replay_case
+from speccircuit_core.events import EventType, Recorder, SQLiteEventStore
 from speccircuit_pr_review.review_evaluation import (
     CaseFinding,
     CaseRun,
     EvaluationCase,
     ExpectedDefect,
     ExpectedDefects,
+    case_run,
     label_finding,
     load_case,
+    save_json,
     score_cases,
 )
 from support.db import migrated_url
@@ -161,3 +164,123 @@ def test_export_label_replay_and_score_a_demo_review(tmp_path, capsys) -> None:
     assert main(["score", str(path)]) == 0
     printed = capsys.readouterr().out
     assert "precision 1.0" in printed
+
+
+def _fix_run(findings) -> CaseRun:
+    return CaseRun(
+        run_id="r",
+        source="export",
+        models=["m"],
+        status="run_completed",
+        findings=[
+            CaseFinding(
+                id=f"r-{index}",
+                category="correctness",
+                severity="high",
+                summary="s",
+                label=label,
+                suggests_change=suggests_change,
+                fix=fix,
+            )
+            for index, (label, suggests_change, fix) in enumerate(findings)
+        ],
+    )
+
+
+def test_scores_correct_fixes_over_accepted_findings_that_proposed_a_change() -> None:
+    case = _case(
+        _fix_run(
+            [
+                ("accepted", True, "correct"),
+                ("accepted", True, "wrong"),
+                ("accepted", True, "unreviewed"),
+                # Judged in a case exported before the export recorded suggestions.
+                ("accepted", None, "wrong"),
+                ("accepted", False, "unreviewed"),
+                ("accepted", None, "unreviewed"),
+                ("rejected", True, "unreviewed"),
+            ]
+        )
+    )
+
+    metrics = score_cases([(case, None)])["cohorts"]["m · built-in@-"]
+
+    assert metrics["fixes"] == {"unreviewed": 1, "correct": 1, "wrong": 2}
+    assert metrics["correct_fix_rate"] == 0.3333
+    assert metrics["fix_coverage"] == 0.75
+    assert metrics["accepted_precision"] == 0.8571
+    assert metrics["by_category"]["correctness"]["correct_fix_rate"] == 0.3333
+    assert metrics["by_category"]["correctness"]["fixes"] == metrics["fixes"]
+
+
+def test_no_judged_fix_leaves_the_correct_fix_rate_unknown() -> None:
+    proposed = _case(_fix_run([("accepted", True, "unreviewed")]))
+    nothing = _case(_fix_run([("accepted", False, "unreviewed")]))
+
+    waiting = score_cases([(proposed, None)])["cohorts"]["m · built-in@-"]
+    empty = score_cases([(nothing, None)])["cohorts"]["m · built-in@-"]
+
+    assert (waiting["correct_fix_rate"], waiting["fix_coverage"]) == (None, 0.0)
+    assert (empty["correct_fix_rate"], empty["fix_coverage"]) == (None, None)
+
+
+def test_a_fix_verdict_is_kept_only_for_an_accepted_finding_that_proposed_a_change() -> None:
+    case = _case(
+        _fix_run([("unreviewed", True, "unreviewed"), ("unreviewed", False, "unreviewed")])
+    )
+    proposed, silent = case.runs[0].findings
+
+    label_finding(case, "r-0", "accepted", fix="wrong")
+    assert proposed.fix == "wrong"
+    label_finding(case, "r-0", "rejected", fix="wrong")
+    assert proposed.fix == "unreviewed"
+    label_finding(case, "r-0", "accepted", fix="correct")
+    label_finding(case, "r-0", "accepted")
+    assert proposed.fix == "unreviewed"
+
+    with pytest.raises(ValueError, match="proposed no change"):
+        label_finding(case, "r-1", "accepted", fix="correct")
+    assert silent.label == "unreviewed"
+
+
+def test_an_exported_finding_records_whether_it_proposed_a_change(tmp_path) -> None:
+    events = SQLiteEventStore(migrated_url(tmp_path / "events.sqlite"))
+    finding = {"category": "correctness", "severity": "high", "summary": "s", "anchor": "a.py:1"}
+    Recorder(events, "run-1", "test").record(
+        EventType.REVIEW_RESULT,
+        {"findings": [{**finding, "suggested_change": "Replace `a` with `b`."}, finding]},
+    )
+
+    exported = case_run("run-1", events.read("run-1"), source="export")
+
+    assert [item.suggests_change for item in exported.findings] == [True, False]
+    assert [item.fix for item in exported.findings] == ["unreviewed", "unreviewed"]
+
+
+def test_a_case_written_before_fix_verdicts_still_loads(tmp_path) -> None:
+    path = tmp_path / "old.json"
+    case = _case(_fix_run([("accepted", True, "correct")])).model_dump(mode="json")
+    del case["runs"][0]["findings"][0]["suggests_change"]
+    del case["runs"][0]["findings"][0]["fix"]
+    path.write_text(json.dumps(case), encoding="utf-8")
+
+    finding = load_case(path).runs[0].findings[0]
+
+    assert (finding.suggests_change, finding.fix) == (None, "unreviewed")
+
+
+def test_label_and_score_take_a_fix_verdict_from_the_command_line(tmp_path, capsys) -> None:
+    path = tmp_path / "case.json"
+    save_json(
+        path,
+        _case(_fix_run([("unreviewed", True, "unreviewed"), ("unreviewed", False, "unreviewed")])),
+    )
+
+    assert main(["label", str(path), "r-0", "accepted", "--fix", "wrong"]) == 0
+    assert load_case(path).runs[0].findings[0].fix == "wrong"
+    assert main(["score", str(path)]) == 0
+    assert "correct fixes 0.0 (fix coverage 1.0)" in capsys.readouterr().out
+
+    assert main(["label", str(path), "r-1", "accepted", "--fix", "correct"]) == 2
+    assert "proposed no change to judge" in capsys.readouterr().err
+    assert load_case(path).runs[0].findings[1].label == "unreviewed"
