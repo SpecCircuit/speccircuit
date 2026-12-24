@@ -83,6 +83,7 @@ import {
   attentionTitle,
 } from "../src/components/RunAttentionBanner.tsx";
 import { FindingSchema } from "../src/api/schemas.ts";
+import { isFoundPrecedent } from "../src/citations.ts";
 import {
   Findings,
   ReviewGaps,
@@ -1225,21 +1226,21 @@ assert.match(shortMarkup, /storyShot\.ts:65 \(cited as :64\)/);
 assert.match(shortMarkup, /quote not found in the reviewed revision/);
 assert.match(shortMarkup, /Repro \(not run\)/);
 // Only a precedent whose quote was found is pointed out as the suggestion's model.
-const precedentMarkup = (status, precedent) => renderToStaticMarkup(
+const citation = (status, precedent) => ({ path: "client.ts", line: 12, quote: "timeout: DEFAULT", status, precedent });
+assert.equal(isFoundPrecedent(citation("verified", true)), true);
+assert.equal(isFoundPrecedent(citation("moved", true)), true);
+for (const status of ["not_found", "undelivered", "unchecked"]) {
+  assert.equal(isFoundPrecedent(citation(status, true)), false, status);
+}
+assert.equal(isFoundPrecedent(citation("verified", false)), false);
+assert.equal(isFoundPrecedent(citation("verified", undefined)), false);
+const precedentMarkup = (status) => renderToStaticMarkup(
   <Findings
-    findings={[
-      FindingSchema.parse({
-        category: "correctness",
-        severity: "low",
-        evidence: [{ path: "client.ts", line: 12, quote: "timeout: DEFAULT", status, precedent }],
-      }),
-    ]}
+    findings={[FindingSchema.parse({ category: "correctness", severity: "low", evidence: [citation(status, true)] })]}
   />,
 );
-assert.match(precedentMarkup("verified", true), /the suggested change is modeled on this line/);
-assert.match(precedentMarkup("moved", true), /the suggested change is modeled on this line/);
-assert.doesNotMatch(precedentMarkup("not_found", true), /modeled on this line/);
-assert.doesNotMatch(precedentMarkup("verified", undefined), /modeled on this line/);
+assert.match(precedentMarkup("verified"), /the suggested change is modeled on this line/);
+assert.doesNotMatch(precedentMarkup("not_found"), /modeled on this line/);
 const plainMarkup = renderToStaticMarkup(
   <Findings findings={[FindingSchema.parse({ category: "x", severity: "low", explanation: "free text" })]} />,
 );

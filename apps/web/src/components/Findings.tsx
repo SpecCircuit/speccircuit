@@ -1,5 +1,6 @@
 import { Card } from "@mildford/ui";
 import type { Finding, WithheldFinding } from "../api/schemas";
+import { isFoundPrecedent, type Citation } from "../citations";
 import type { ReviewGap } from "./TruncatedReviewUnits";
 import { EmptyState } from "./ApiState";
 import { StatusBadge } from "./StatusBadge";
@@ -52,14 +53,9 @@ export function findingSummary(finding: Finding): string | undefined {
   return breaks?.replace(/^\s*What breaks:\s*/i, "") || undefined;
 }
 
-function citationText(citation: NonNullable<Finding["evidence"]>[number]) {
+function citationText(citation: Citation) {
   const moved = citation.status === "moved" && citation.cited_line != null ? ` (cited as :${citation.cited_line})` : "";
   return `${citation.path}:${citation.line}${moved}`;
-}
-
-/** A quote that was not found models nothing, whatever the reviewer marked it as. */
-function isFoundPrecedent(citation: NonNullable<Finding["evidence"]>[number]) {
-  return Boolean(citation.precedent) && (citation.status === "verified" || citation.status === "moved");
 }
 
 function FindingCard({ finding, note }: { finding: Finding; note?: string }) {
