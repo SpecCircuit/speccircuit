@@ -194,6 +194,24 @@ def test_refutation_challenge_names_unread_scoped_files() -> None:
     assert "rests on the code being tested is not a verdict" in REFUTATION_CHALLENGE
 
 
+def test_correctness_skill_models_a_fix_on_existing_code() -> None:
+    from importlib.resources import files
+
+    import yaml
+
+    skill = yaml.safe_load(
+        files("speccircuit_pr_review").joinpath("skills", "correctness.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    rubric = " ".join(skill["rubric"])
+    assert "Write replacement code the way the repository already writes it" in rubric
+    assert 'add "precedent": true to that line\'s entry in `evidence`' in rubric
+    assert "Look in its lint and formatter configuration" in rubric
+    assert "what the author meant to write, not what the tooling kept" in rubric
+
+
 def test_correctness_skill_refuses_tests_as_proof() -> None:
     from importlib.resources import files
 

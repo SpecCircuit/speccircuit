@@ -99,6 +99,28 @@ rubric:
     story:figma-gen` with `pnpm storybook:figma-gen`"). Check the replacement
     against the snapshot so it actually works. Leave it out for a question or
     when more than one fix is reasonable and the choice is the author's.
+  - >-
+    Write replacement code the way the repository already writes it. Before
+    you propose a form, search the repository for it, with grep_repo when you
+    have it: the call with that argument, the attribute, the syntax. Model the
+    replacement on the closest existing line, in the same file first, and add
+    "precedent": true to that line's entry in `evidence`. When the form you
+    were about to propose appears nowhere and the lines next to the change do
+    the same job another way, propose their way (a stylesheet whose other
+    spacing reads `var(--space-2)` gets `var(--space-2)`, not `8px`).
+  - >-
+    A form the repository does not use yet has to survive the repository's
+    own tooling. Look in its lint and formatter configuration
+    (eslint.config.*, .eslintrc*, biome.json, the ruff or flake8 settings,
+    .rubocop.yml and the like) for a rule on that form: a rule with an autofix
+    rewrites your replacement when the author commits it. Put what you could
+    not check in `unverified`.
+  - >-
+    A commit message or description says what the author meant to write, not
+    what the tooling kept. When it names code the diff does not contain,
+    something rewrote that code before the commit. Find what did before you
+    propose the form the message describes, because it will be rewritten the
+    same way again.
   - Do not invent repository facts or expose credentials and secrets.
   - >-
     A clean verdict needs the same evidence as a finding. "No confirmed defect"

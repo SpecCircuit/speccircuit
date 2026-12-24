@@ -57,6 +57,11 @@ function citationText(citation: NonNullable<Finding["evidence"]>[number]) {
   return `${citation.path}:${citation.line}${moved}`;
 }
 
+/** A quote that was not found models nothing, whatever the reviewer marked it as. */
+function isFoundPrecedent(citation: NonNullable<Finding["evidence"]>[number]) {
+  return Boolean(citation.precedent) && (citation.status === "verified" || citation.status === "moved");
+}
+
 function FindingCard({ finding, note }: { finding: Finding; note?: string }) {
   const descriptions = [finding.explanation, finding.body, finding.description, finding.message]
     .filter((value): value is string => Boolean(value))
@@ -78,7 +83,10 @@ function FindingCard({ finding, note }: { finding: Finding; note?: string }) {
             {finding.evidence.map((citation) => (
               <li key={`${citation.path}:${citation.line}:${citation.quote}`} data-status={citation.status}>
                 <code>{citationText(citation)}</code>{" "}
-                <span className="quiet">{CITATION_LABEL[citation.status] ?? citation.status}</span>
+                <span className="quiet">
+                  {CITATION_LABEL[citation.status] ?? citation.status}
+                  {isFoundPrecedent(citation) && " · the suggested change is modeled on this line"}
+                </span>
                 <pre>{citation.quote}</pre>
               </li>
             ))}

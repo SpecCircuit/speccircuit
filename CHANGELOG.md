@@ -22,12 +22,18 @@ which takes a verified backup first; rollback is restoring that backup (see the
 
 ### Added
 
+- The reviewer is asked to write replacement code the way the repository already writes
+  it: to search for the form it is about to propose, model the suggestion on an existing
+  line, and mark that line as a `precedent` citation, which the run page points out. For
+  a form the repository does not use yet, it is asked to look for a rule on it in the
+  lint and formatter configuration.
 - `speccircuit-eval label --fix correct|wrong` records whether an accepted finding's
   suggested change works as written, and `score` reports a correct-fix rate with its
   coverage.
 
 ### Changed
 
+- Every recorded citation has a `precedent` field, `false` unless the reviewer marked it.
 - Case files written by `speccircuit-eval` record `suggests_change` and `fix` for each
   finding; cases written before this still load.
 

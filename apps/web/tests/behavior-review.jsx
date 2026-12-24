@@ -1224,6 +1224,22 @@ assert.match(shortMarkup, /<p class="finding__summary">figmaCapture takes any --
 assert.match(shortMarkup, /storyShot\.ts:65 \(cited as :64\)/);
 assert.match(shortMarkup, /quote not found in the reviewed revision/);
 assert.match(shortMarkup, /Repro \(not run\)/);
+// Only a precedent whose quote was found is pointed out as the suggestion's model.
+const precedentMarkup = (status, precedent) => renderToStaticMarkup(
+  <Findings
+    findings={[
+      FindingSchema.parse({
+        category: "correctness",
+        severity: "low",
+        evidence: [{ path: "client.ts", line: 12, quote: "timeout: DEFAULT", status, precedent }],
+      }),
+    ]}
+  />,
+);
+assert.match(precedentMarkup("verified", true), /the suggested change is modeled on this line/);
+assert.match(precedentMarkup("moved", true), /the suggested change is modeled on this line/);
+assert.doesNotMatch(precedentMarkup("not_found", true), /modeled on this line/);
+assert.doesNotMatch(precedentMarkup("verified", undefined), /modeled on this line/);
 const plainMarkup = renderToStaticMarkup(
   <Findings findings={[FindingSchema.parse({ category: "x", severity: "low", explanation: "free text" })]} />,
 );
