@@ -31,6 +31,11 @@ which takes a verified backup first; rollback is restoring that backup (see the
   revision is reported with a note under "Not verified".
 - The refutation round re-tests each suggested change against the forms the repository
   already uses.
+- An `access_gating` lens for changes to who may see or do something in the product. It
+  is selected when a changed source file adds a privilege selector, a role comparison, or
+  a permission object or decorator, and asks which users gain or lose access, what the
+  check returns when the privilege is absent, whether every entry point applies the same
+  rule, and what a control hidden from readers used to show them.
 - The refutation round names the changed tests the reviewer has not opened.
 - `speccircuit-eval label --fix correct|wrong` records whether an accepted finding's
   suggested change works as written, and `score` reports a correct-fix rate with its

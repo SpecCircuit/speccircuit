@@ -2,11 +2,12 @@
 
 A general correctness pass misses whole defect classes it has no checklist for: async
 state in React, how a UI is actually operated, how text reads in other locales, what an
-untrusted or sandboxed actor can reach, what a code transform does to the code it
-rewrites, which inputs make a regular expression backtrack or misfire, what unchanged
-code does with the rows a new request parameter brings back, whether a test proves what
-its name claims, whether new code duplicates, over-builds, or can drift from what it
-depends on, and the repository's own written rules.
+untrusted or sandboxed actor can reach, which users a permission check lets through and
+by which doors, what a code transform does to the code it rewrites, which inputs make a
+regular expression backtrack or misfire, what unchanged code does with the rows a new
+request parameter brings back, whether a test proves what its name claims, whether new
+code duplicates, over-builds, or can drift from what it depends on, and the repository's
+own written rules.
 Each lens is a checklist in ``skills/lenses/<name>.yaml``. Selection is a pure function
 of the scoped files' paths and changed lines, so the lenses a review used are
 reproducible from its inputs.
@@ -89,6 +90,25 @@ _BOUNDARY_SIGNAL = re.compile(
     r"|--dangerously|\bpermission(?:s|Mode|_mode)?\b|\bsandbox\w*|\buntrusted\b"
 )
 _BOUNDARY_PATH = re.compile(r"(?i)permission|sandbox|polic(?:y|ies)|allowlist|capabilit")
+# Product code that decides what a signed-in user may see or do: a privilege selector, a
+# role comparison, a permission object or decorator. A bare `permissions` key or a JSX
+# `role=` attribute is not one; agent and sandbox profiles (`permissionMode`,
+# `bypassPermissions`, `tool_permissions`) belong to trust_boundary.
+_ACCESS_SIGNAL = re.compile(
+    r"\b(?:can|may)(?:Read|View|See|Write|Create|Add|Update|Edit|Delete|Remove|Manage|Access)"
+    r"(?![a-z])"
+    r"|\bhas\w*(?:Access|Permission|Privilege|Role)s?\b"
+    r"|\bis(?:Admin|Owner|Superuser|Authori[sz]ed|Allowed)\b"
+    r"|\w(?<!bypass)(?<![Ss]kip)(?:Permission(?!Mode)|Privilege)"
+    r"|\b(?!(?:bypass|skip|tool|sandbox)_)\w+_(?:permission|privilege)s?\b"
+    r"|\b(?:rbac|RBAC|Rbac)\w*|\w(?:Rbac|RBAC)"
+    r"|\b(?:user|session|account|member|principal)\.roles?\b"
+    r"|\broles?\.(?:includes|some|every|has)\(|\b(?:User)?Roles?\.[A-Z][A-Z_]+\b"
+    r"|\brole\s*[!=]==?\s*['\"]"
+    r"|\b(?:has_perm\w*|has_role|is_superuser|is_staff|permission_required|login_required"
+    r"|permission_classes|require_(?:role|permission|scope)s?|check_permissions?)\b"
+    r"|\b(?:un)?authori[sz]ed?\b|\bUnauthori[sz]ed\w*|\bauthori[sz]es\b|\b[Ff]orbidden\w*"
+)
 # A top-level definition with a body on the following lines: a new helper or component,
 # where reuse and necessity are worth asking about. One-line helpers are left out.
 _DEFINITION_SIGNAL = re.compile(
@@ -203,7 +223,9 @@ def select_lenses(
     script adds a translation or locale-formatting call or hands a capitalized literal to
     a label, title, placeholder, tooltip, or message option;
     ``trust_boundary`` when a scoped process file spawns, evaluates, or decides
-    permissions; ``transformation_semantics`` when a scoped script is named like a
+    permissions; ``access_gating`` when a scoped non-test process file adds a check on what
+    a user may see or do (a privilege selector, a role comparison, a permission object or
+    decorator); ``transformation_semantics`` when a scoped script is named like a
     codemod or migration or adds code that parses, edits, and writes back source;
     ``regex`` when a scoped non-test process file adds a regex literal, a RegExp
     constructor, a Python ``re`` call, or a string method applied to a literal;
@@ -233,6 +255,11 @@ def select_lenses(
 
     added = _added_text(diff_text, scope)
     added_tests = _added_text(diff_text, related_tests)
+    source = [
+        text
+        for path, text in added.items()
+        if PurePosixPath(path).suffix.lower() in _PROCESS_SUFFIXES and not is_test(path)
+    ]
     names: list[str] = []
     scripts = [
         text
@@ -265,6 +292,8 @@ def select_lenses(
         if PurePosixPath(path).suffix.lower() in _PROCESS_SUFFIXES
     ):
         names.append("trust_boundary")
+    if any(_ACCESS_SIGNAL.search(text) for text in source):
+        names.append("access_gating")
     if any(
         _TRANSFORM_PATH.search(PurePosixPath(path).name) or _TRANSFORM_SIGNAL.search(text)
         for path, text in added.items()

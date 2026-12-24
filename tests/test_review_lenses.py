@@ -363,6 +363,64 @@ def test_trust_boundary_checklist_composes_writable_paths_with_executors() -> No
     assert "Sibling parity" in text
 
 
+def test_access_gating_lens_follows_privilege_selectors_roles_and_decorators() -> None:
+    cases = {
+        "web/rbacUtils.ts": "export const canCreateTickets = check('tickets', 'create');",
+        "web/Findings.tsx": "const hasDeleteAccess = useSelector(contextPermissions.canDelete);",
+        "web/Toolbar.tsx": "if (user.roles.includes('auditor')) {",
+        "web/Menu.tsx": "const visible = role === 'admin';",
+        "web/guard.ts": "if (!isAuthorized) throw new ForbiddenError();",
+        "web/client.ts": "if (response.status === 401) throw new UnauthorizedError();",
+        "svc/views.py": "@permission_required('reports.delete')",
+        "svc/policy.py": "if not request.user.has_perm('reports.view'):",
+    }
+    for path, line in cases.items():
+        assert "access_gating" in _names(_diff(path, line), [path]), path
+
+
+def test_access_gating_lens_leaves_sandbox_profiles_aria_roles_tests_and_prose() -> None:
+    profile = _diff("scripts/profile.ts", "  permissions: {allow: [`Bash(${SCRIPT}/capture *)`]},")
+    aria = _diff("web/Pill.tsx", '<span role="button" tabIndex={0} />')
+    header = _diff("web/api.ts", "headers.Authorization = `Bearer ${token}`;")
+    cancel = _diff("web/Dialog.tsx", "const cancelLabel = canceled ? 'Closed' : 'Cancel';")
+    test = _diff("web/rbacUtils.test.ts", "expect(canCreateTickets(state)).toBe(true);")
+    prose = _diff("docs/roles.md", "Call hasRole() before canDelete.")
+
+    assert _names(profile, ["scripts/profile.ts"]) == ["trust_boundary"]
+    for line in (
+        "options.permissionMode = 'bypassPermissions';",
+        "const agent = {dangerouslySkipPermissions: true};",
+        "setPermissionMode(mode);",
+        "tool_permissions = load_profile()",
+    ):
+        assert "access_gating" not in _names(_diff("scripts/agent.ts", line), ["scripts/agent.ts"])
+    assert "access_gating" not in _names(aria, ["web/Pill.tsx"])
+    assert "access_gating" not in _names(header, ["web/api.ts"])
+    assert "access_gating" not in _names(cancel, ["web/Dialog.tsx"])
+    assert "access_gating" not in _names(test, ["web/rbacUtils.test.ts"])
+    assert _names(prose, ["docs/roles.md"]) == []
+
+
+def test_access_gating_checklist_walks_users_doors_and_what_a_hidden_control_showed() -> None:
+    path = "web/rbacUtils.ts"
+    lenses = select_lenses(
+        _diff(path, "export const canCreateTickets = check('tickets', 'create');"), [path], {}
+    )
+    text = lens_prompt(lenses)
+
+    assert [lens.name for lens in lenses] == ["access_gating"]
+    assert "(access_gating)" in text
+    assert "Who changes" in text
+    assert "When the privilege is absent" in text
+    assert "Every entry point" in text
+    assert "a tab or route reached by URL" in text
+    assert "gate that exists only in the user interface is a security finding" in text
+    assert "Seeing against doing" in text
+    assert "only place it is shown" in text
+    assert "The state picks the privilege" in text
+    assert "Tests per privilege" in text
+
+
 def test_lenses_only_read_the_scoped_files() -> None:
     diff = _diff("web/List.tsx", "useEffect(() => load(), []);") + _diff(
         "web/format.ts", "export const x = 1;"

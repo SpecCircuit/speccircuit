@@ -1,0 +1,55 @@
+name: access_gating
+focus: >-
+  The change adds, moves, or rewrites a check on who may see or do something in the
+  product: a permission, role, or privilege test, an owner or tenant check, a feature gate
+  tied to the user. A gate reads as correct when the right user passes it, so judge it by
+  the users on either side of the line: the one who gains or loses something compared with
+  the code before, the one who holds only part of the privileges, and the one who reaches
+  the same action or data by another route. Report a user who gets what the rule denies as
+  security, one who loses what the rule grants as correctness, and a presentation choice
+  (hidden against disabled, no stated reason) as architecture or reviewer_question, naming
+  the user it affects.
+checklist:
+  - >-
+    Who changes. For each check the change adds or rewrites, state the rule before and
+    after in terms of privileges, then construct the users on whom the two differ: one who
+    holds the new privilege without the old one, one the other way round, one with read
+    and no write, one with a single privilege of two joined by `&&` or `||`. Say what each
+    sees and can do before and after. A difference the description does not announce is a
+    finding, and a role the description says keeps its access must come out the same.
+  - >-
+    When the privilege is absent. Find what the check returns when the permission, role
+    claim, flag, or session field it reads is missing, null, or comes from an older token,
+    configuration, or API version: read the fallback or default, including a helper
+    outside the diff. A fallback that opens the gate to everyone, or closes it for users
+    who had access, is a finding. So is a new permission with no fallback when the source
+    that grants it can lag behind the code.
+  - >-
+    Every entry point. A gated action or piece of data usually has more than one door: a
+    button, a menu item, a row or bulk action, a keyboard shortcut, a second page or panel
+    that renders the same control, a tab or route reached by URL, a saved link, and the
+    request handler behind them all. grep_repo for the action's handler, mutation, label
+    key, and route, and check each door applies the same rule. A door the change leaves on
+    the old rule, or leaves open, is a finding anchored to the changed check and citing
+    the door. When the handler that enforces the rule is in this repository, read it: a
+    gate that exists only in the user interface is a security finding. When it is not,
+    say so in unverified.
+  - >-
+    Seeing against doing. When the change hides a control from users who may not act,
+    check what else the control tells them: that an item is selected, marked, enabled, or
+    shared, a count, the current value. If users who may still read that data lose the
+    only place it is shown, report it and name the alternative the code already has (a
+    disabled state, a read-only indicator beside the control). The reverse counts too: a
+    control left enabled for a user whose request will be refused, and a disabled control
+    with no reason a user can read.
+  - >-
+    The state picks the privilege. Where one control performs different actions by state
+    (add or remove, mark or unmark, enable or disable) and each action needs its own
+    privilege, walk the create-only, delete-only, and read-only users through every state
+    and check the condition asks for the privilege of the action that state performs.
+  - >-
+    Tests per privilege. For each gated entry point, look for a test that would fail if
+    the check went back to the old rule or were removed: one user who holds the new
+    privilege and not the old one, and one the other way round. A test that stubs the
+    check itself does not count. Report the entry points with no such test together as
+    one missing_tests finding.
