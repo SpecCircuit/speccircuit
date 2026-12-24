@@ -131,6 +131,12 @@ def _lens_text(name: str) -> str:
     )
 
 
+def is_test_path(path: str) -> bool:
+    """Whether a path is a test file or a helper that sits under a test directory."""
+
+    return _TEST_PATH.search(path) is not None
+
+
 def _changed_text(diff_text: str, paths: Sequence[str], marker: str) -> dict[str, str]:
     wanted = set(paths)
     changed: dict[str, str] = {}
@@ -223,7 +229,7 @@ def select_lenses(
     translation = vocabulary.translation_signal()
 
     def is_test(path: str) -> bool:
-        return bool(_TEST_PATH.search(path)) or vocabulary.is_test(path)
+        return is_test_path(path) or vocabulary.is_test(path)
 
     added = _added_text(diff_text, scope)
     added_tests = _added_text(diff_text, related_tests)
@@ -331,4 +337,4 @@ def lens_prompt(lenses: Sequence[Lens]) -> str:
     )
 
 
-__all__ = ["Lens", "lens_prompt", "select_lenses"]
+__all__ = ["Lens", "is_test_path", "lens_prompt", "select_lenses"]

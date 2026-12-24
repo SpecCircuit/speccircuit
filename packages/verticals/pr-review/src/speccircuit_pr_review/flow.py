@@ -78,7 +78,7 @@ from .left_behind import (
     left_behind_prompt,
     left_behind_summary,
 )
-from .lenses import lens_prompt, select_lenses
+from .lenses import is_test_path, lens_prompt, select_lenses
 from .libraries import LockfileLibrarySource
 from .partition import (
     ReviewUnit,
@@ -184,18 +184,34 @@ REFUTATION_CHALLENGE = (
 )
 
 
-def refutation_challenge(scope: Sequence[str]):
-    """The challenge for one review scope, naming the scoped files not yet opened."""
+def _listed(paths: Sequence[str]) -> str:
+    return ", ".join(paths[:40]) + (" and more" if len(paths) > 40 else "")
+
+
+def refutation_challenge(scope: Sequence[str], tests: Sequence[str] = ()):
+    """The challenge for one review scope, naming what it has not opened yet.
+
+    ``scope`` are the files that need a verdict. ``tests`` are the changed tests read as
+    context: an unread one is named too, since a test nobody opened is not coverage.
+    """
 
     def challenge(opened: frozenset[str]) -> str:
+        text = REFUTATION_CHALLENGE
         unread = [path for path in scope if path not in opened]
-        if not unread:
-            return REFUTATION_CHALLENGE
-        listed = ", ".join(unread[:40]) + (" and more" if len(unread) > 40 else "")
-        return (
-            f"{REFUTATION_CHALLENGE}\n\nYou have not opened these files in your scope "
-            f"with get_diff_hunk or get_file: {listed}. Read them before you answer."
-        )
+        if unread:
+            text += (
+                "\n\nYou have not opened these files in your scope with get_diff_hunk or "
+                f"get_file: {_listed(unread)}. Read them before you answer."
+            )
+        unread_tests = [path for path in tests if path not in opened]
+        if unread_tests:
+            text += (
+                f"\n\nYou have not opened these changed tests: {_listed(unread_tests)}. A "
+                "test you did not open supports no verdict and counts as coverage for "
+                "nothing. Read the ones your verdicts or your account of what is tested "
+                "rely on, and do not call a test you leave unread clean."
+            )
+        return text
 
     return challenge
 
@@ -1363,6 +1379,15 @@ class PrReviewOrchestrator:
         def boost_for(unit: ReviewUnit | None) -> int:
             return boost_calls if unit is not None and unit.label in boosted_units else 0
 
+        def changed_tests(unit: ReviewUnit | None) -> tuple[str, ...]:
+            if unit is None:
+                return ()
+            return tuple(
+                path
+                for path in unit.related
+                if is_test_path(path) or profile.vocabulary.is_test(path)
+            )
+
         def runtime_for(
             unit: ReviewUnit | None, *, partial: bool, unit_tools: RuntimeTools
         ) -> AgentRuntime:
@@ -1388,7 +1413,7 @@ class PrReviewOrchestrator:
                 temperature=config.temperature,
                 min_evidence_calls=config.min_evidence_calls,
                 max_gate_retries=config.max_gate_retries,
-                challenge=refutation_challenge(scope),
+                challenge=refutation_challenge(scope, changed_tests(unit)),
                 challenge_rounds=config.refutation_rounds,
                 challenge_reserve_fraction=config.challenge_reserve_fraction,
                 challenge_reserve_min=config.challenge_reserve_min,

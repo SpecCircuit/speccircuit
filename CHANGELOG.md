@@ -31,6 +31,7 @@ which takes a verified backup first; rollback is restoring that backup (see the
   revision is reported with a note under "Not verified".
 - The refutation round re-tests each suggested change against the forms the repository
   already uses.
+- The refutation round names the changed tests the reviewer has not opened.
 - `speccircuit-eval label --fix correct|wrong` records whether an accepted finding's
   suggested change works as written, and `score` reports a correct-fix rate with its
   coverage.
