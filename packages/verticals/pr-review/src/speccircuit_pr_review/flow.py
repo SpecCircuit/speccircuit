@@ -151,7 +151,8 @@ TRUST_BOUNDARY = (
     "finding, with category security."
 )
 REFUTATION_CHALLENGE = (
-    "Before this review is final, try to refute it, then look for what it missed.\n\n"
+    "Before this review is final, try to refute it, look for what it missed, then test "
+    "the fixes it proposes.\n\n"
     "Refute: list every invariant, guarantee, and clean verdict your summary and "
     "explanations assert, such as 'sums to the total', 'always a subset', 'never "
     "negative', or a category or file found clean. For each, build the input most likely "
@@ -167,8 +168,17 @@ REFUTATION_CHALLENGE = (
     "Hunt: compare list_changed_files with what you actually opened. Read every changed "
     "file and function in your scope you have not read or only skimmed, starting with "
     "the largest, and apply the same checks to it.\n\n"
+    "Fix: take each suggested_change that gives replacement code and search the "
+    "repository for the form it introduces. If the repository never writes it that way "
+    "and the lines next to the change do the same job another way, rewrite the suggestion "
+    "in their way and mark the line you copied with \"precedent\": true in evidence. If "
+    "the form has to be new, look for a rule on it in the repository's lint and formatter "
+    "configuration, and put what you could not check in unverified. A suggestion that "
+    "restores what a commit message or description says was written, when the diff shows "
+    "something else, is unsafe until you know what rewrote it.\n\n"
     "Add a finding for every claim you break and every defect the hunt turns up, drop or "
-    "lower any finding the check disproves, and correct the summary. Then return the "
+    "lower any finding the check disproves, replace any suggested_change the fix check "
+    "overturns, and correct the summary. Then return the "
     "complete revised ReviewResult JSON with every finding you keep, not only the new "
     "ones."
 )

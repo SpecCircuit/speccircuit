@@ -194,6 +194,13 @@ def test_refutation_challenge_names_unread_scoped_files() -> None:
     assert "rests on the code being tested is not a verdict" in REFUTATION_CHALLENGE
 
 
+def test_refutation_challenge_tests_the_proposed_fixes() -> None:
+    assert "Fix: take each suggested_change that gives replacement code" in REFUTATION_CHALLENGE
+    assert 'mark the line you copied with "precedent": true' in REFUTATION_CHALLENGE
+    assert "lint and formatter configuration" in REFUTATION_CHALLENGE
+    assert "replace any suggested_change the fix check overturns" in REFUTATION_CHALLENGE
+
+
 def test_correctness_skill_models_a_fix_on_existing_code() -> None:
     from importlib.resources import files
 

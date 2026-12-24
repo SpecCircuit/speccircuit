@@ -29,6 +29,8 @@ which takes a verified backup first; rollback is restoring that backup (see the
   lint and formatter configuration.
 - A suggested change that quotes code and cites no precedent found in the reviewed
   revision is reported with a note under "Not verified".
+- The refutation round re-tests each suggested change against the forms the repository
+  already uses.
 - `speccircuit-eval label --fix correct|wrong` records whether an accepted finding's
   suggested change works as written, and `score` reports a correct-fix rate with its
   coverage.
