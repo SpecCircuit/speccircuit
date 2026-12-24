@@ -266,6 +266,22 @@ def test_correctness_skill_models_a_fix_on_existing_code() -> None:
     assert "what the author meant to write, not what the tooling kept" in rubric
 
 
+def test_correctness_skill_reports_untested_behavior_as_a_finding() -> None:
+    from importlib.resources import files
+
+    import yaml
+
+    skill = yaml.safe_load(
+        files("speccircuit_pr_review").joinpath("skills", "correctness.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    coverage = " ".join(skill["coverage"].split())
+    assert "a behavior this change adds or changes that no test would notice breaking" in coverage
+    assert "report it as a finding, not only as a sentence in the summary" in coverage
+
+
 def test_correctness_skill_refuses_tests_as_proof() -> None:
     from importlib.resources import files
 

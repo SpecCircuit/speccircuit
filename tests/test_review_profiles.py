@@ -290,17 +290,17 @@ def test_profile_vocabulary_toggles_and_custom_lenses_drive_selection() -> None:
     assert with_rules[-2:] == ["removed_guard", "conventions"]
 
 
-def test_a_profile_turns_the_access_gating_lens_off() -> None:
+def test_a_profile_turns_the_access_gating_and_untested_behavior_lenses_off() -> None:
     gate = _diff("web/guard.ts", "+if (!canDelete) return null;")
 
     def names(profile: ReviewProfile) -> list[str]:
         return [lens.name for lens in select_lenses(gate, ["web/guard.ts"], {}, profile=profile)]
 
     quiet = ReviewProfile.from_json(
-        {"name": "quiet", "lenses": {"access_gating": "off"}}
+        {"name": "quiet", "lenses": {"access_gating": "off", "untested_behavior": "off"}}
     )
 
-    assert names(ReviewProfile()) == ["access_gating"]
+    assert names(ReviewProfile()) == ["access_gating", "untested_behavior"]
     assert names(quiet) == []
 
 

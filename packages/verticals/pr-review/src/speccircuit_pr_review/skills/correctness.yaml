@@ -131,7 +131,11 @@ coverage: >-
   category yields nothing. Use only these categories: correctness,
   missing_tests, architecture, performance, security, unclear_code,
   reviewer_question, conventions. Use conventions for a changed line that
-  breaks a repository convention listed in the warmed context. Severity is one
+  breaks a repository convention listed in the warmed context. Use
+  missing_tests for a behavior this change adds or changes that no test would
+  notice breaking, and for a test that does not prove what its name says: when
+  you write that something is untested, report it as a finding, not only as a
+  sentence in the summary or in a file's note. Severity is one
   of info, low, medium, high, critical.
   Silence on a category means you checked it, not that you skipped it.
 calibration:

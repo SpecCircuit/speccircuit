@@ -51,6 +51,7 @@ BUILTIN_LENSES = (
     "data_contract",
     "design_fit",
     "test_quality",
+    "untested_behavior",
     "conventions",
 )
 # Depth presets set review budgets together; a profile's [review] table overrides any one.

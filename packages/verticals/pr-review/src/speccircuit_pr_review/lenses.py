@@ -5,9 +5,9 @@ state in React, how a UI is actually operated, how text reads in other locales, 
 untrusted or sandboxed actor can reach, which users a permission check lets through and
 by which doors, what a code transform does to the code it rewrites, which inputs make a
 regular expression backtrack or misfire, what unchanged code does with the rows a new
-request parameter brings back, whether a test proves what its name claims, whether new
-code duplicates, over-builds, or can drift from what it depends on, and the repository's
-own written rules.
+request parameter brings back, whether a test proves what its name claims, which changed
+behaviors no test would notice breaking, whether new code duplicates, over-builds, or can
+drift from what it depends on, and the repository's own written rules.
 Each lens is a checklist in ``skills/lenses/<name>.yaml``. Selection is a pure function
 of the scoped files' paths and changed lines, so the lenses a review used are
 reproducible from its inputs.
@@ -108,6 +108,15 @@ _ACCESS_SIGNAL = re.compile(
     r"|\b(?:has_perm\w*|has_role|is_superuser|is_staff|permission_required|login_required"
     r"|permission_classes|require_(?:role|permission|scope)s?|check_permissions?)\b"
     r"|\b(?:un)?authori[sz]ed?\b|\bUnauthori[sz]ed\w*|\bauthori[sz]es\b|\b[Ff]orbidden\w*"
+)
+# An added line that decides something: a conditional, a boolean or nullish choice, a
+# case, an error path, a negated flag handed to a prop. Declarations, imports, plain
+# calls, and lines that are only a comment decide nothing.
+_BEHAVIOR_SIGNAL = re.compile(
+    r"^(?![ \t]*(?://|/?\*|#|import\b))(?:[ \t]*\?\s|[^\n]*?(?:"
+    r"\b(?:if|elif|else|switch|case|catch|except|unless|while)\b"
+    r"|&&|\|\||\?\?|\s\?\s[^\n]*\s:\s|=\{!))",
+    re.MULTILINE,
 )
 # A top-level definition with a body on the following lines: a new helper or component,
 # where reuse and necessity are worth asking about. One-line helpers are left out.
@@ -237,6 +246,9 @@ def select_lenses(
     an element's style directly;
     ``test_quality`` when a scoped script, or one of ``related_tests`` (the changed tests
     a unit reads as context), is a test file or sits under a test directory;
+    ``untested_behavior`` when a scoped non-test process file adds a line that decides
+    something (a conditional, a boolean or nullish choice, a case, an error path, a
+    negated flag handed to a prop) or a check that selects ``access_gating``;
     ``conventions`` whenever the reviewed revision has applicable rule files.
     ``related_tests`` select nothing else: a test's own awaits and handlers say nothing
     about the code under review.
@@ -260,6 +272,7 @@ def select_lenses(
         for path, text in added.items()
         if PurePosixPath(path).suffix.lower() in _PROCESS_SUFFIXES and not is_test(path)
     ]
+    gates_access = any(_ACCESS_SIGNAL.search(text) for text in source)
     names: list[str] = []
     scripts = [
         text
@@ -292,7 +305,7 @@ def select_lenses(
         if PurePosixPath(path).suffix.lower() in _PROCESS_SUFFIXES
     ):
         names.append("trust_boundary")
-    if any(_ACCESS_SIGNAL.search(text) for text in source):
+    if gates_access:
         names.append("access_gating")
     if any(
         _TRANSFORM_PATH.search(PurePosixPath(path).name) or _TRANSFORM_SIGNAL.search(text)
@@ -324,6 +337,8 @@ def select_lenses(
         if PurePosixPath(path).suffix.lower() in _PROCESS_SUFFIXES
     ):
         names.append("test_quality")
+    if gates_access or any(_BEHAVIOR_SIGNAL.search(text) for text in source):
+        names.append("untested_behavior")
     if conventions:
         names.append("conventions")
     chosen = {
