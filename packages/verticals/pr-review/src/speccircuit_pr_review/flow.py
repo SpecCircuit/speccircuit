@@ -80,6 +80,7 @@ from .left_behind import (
 )
 from .lenses import is_test_path, lens_prompt, select_lenses
 from .libraries import LockfileLibrarySource
+from .nearby_tests import paired_tests, paired_tests_prompt
 from .partition import (
     ReviewUnit,
     coverage_output,
@@ -1481,6 +1482,14 @@ class PrReviewOrchestrator:
             placed = {id(hint) for scoped in unit_hints for hint in scoped}
             unit_hints[0] = (*unit_hints[0], *(hint for hint in hints if id(hint) not in placed))
 
+        changed_now = [changed.path for changed in diff.files if changed.status != "deleted"]
+        # Without a repository index, only the snapshot and the change itself are known.
+        repository_paths = (
+            repository_search.paths()
+            if repository_search is not None
+            else (*head_snapshot.sources, *changed_now)
+        )
+
         def with_hazards(text: str, index: int) -> str:
             sections = [text]
             shared = [path for path in scopes[index] if profile.vocabulary.is_shared(path)]
@@ -1490,6 +1499,12 @@ class PrReviewOrchestrator:
                 lens.name == "design_fit" for lens in unit_lenses[index]
             ):
                 sections.append(shared_packages_prompt(profile.vocabulary.shared_components))
+            if any(lens.name == "untested_behavior" for lens in unit_lenses[index]):
+                beside = paired_tests_prompt(
+                    paired_tests(scopes[index], repository_paths), changed_now
+                )
+                if beside:
+                    sections.append(beside)
             hazards = regex_hazard_prompt(unit_hazards[index])
             if hazards:
                 sections.append(hazards)

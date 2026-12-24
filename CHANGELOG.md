@@ -39,7 +39,8 @@ which takes a verified backup first; rollback is restoring that backup (see the
 - An `untested_behavior` lens, selected when a changed source file adds a decision (a
   conditional, a boolean or nullish choice, a case, an error path) or an access check.
   The reviewer names the test that would fail if each changed behavior broke and reports
-  the behaviors with none as one `missing_tests` finding.
+  the behaviors with none as one `missing_tests` finding. With the lens, the review
+  prompt lists the test files named after each scoped source, changed or not.
 - The refutation round names the changed tests the reviewer has not opened.
 - `speccircuit-eval label --fix correct|wrong` records whether an accepted finding's
   suggested change works as written, and `score` reports a correct-fix rate with its

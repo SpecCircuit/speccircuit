@@ -16,10 +16,11 @@ checklist:
     separately.
   - >-
     Find the test for each. Look in the tests this pull request changes, then in the test
-    file beside each changed source: the same name with a test or spec suffix, or a tests
-    or __tests__ directory next to it. Open unchanged ones with get_file, and grep_repo
-    for the name of the changed function, component, or label when no test file sits
-    beside the source. A test you have not opened covers nothing.
+    file beside each changed source: the same name with a test or spec suffix, a tests or
+    __tests__ directory next to it, or the tests the prompt lists for your scope. Open
+    unchanged ones with get_file, and grep_repo for the name of the changed function,
+    component, or label when no test file sits beside the source. A test you have not
+    opened covers nothing.
   - >-
     Would that test fail? For each behavior, revert or invert the changed line in your
     head and ask whether a test you can name would then fail. A test that stubs the
