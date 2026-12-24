@@ -52,6 +52,11 @@ which takes a verified backup first; rollback is restoring that backup (see the
 - Case files written by `speccircuit-eval` record `suggests_change` and `fix` for each
   finding; cases written before this still load.
 
+### Security
+
+- The web UI builds and serves with Vite 6.4.6, which fixes a critical remote code
+  execution flaw in network-exposed development servers (GHSA-p4f5-76q4-ffq7).
+
 ## [0.0.1]
 
 First public version.
