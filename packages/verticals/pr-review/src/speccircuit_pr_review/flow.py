@@ -110,6 +110,7 @@ from .sources import (
     collect_dependent_sources,
     collect_source_snapshot,
 )
+from .suggestions import label_unbacked_suggestions
 from .validation import validate_review, validation_summary
 from .verification_stage import (
     ProtectedRequirementsNotSatisfied,
@@ -1262,7 +1263,8 @@ class PrReviewOrchestrator:
             "distinctive part). Product code looks each quote up in the reviewed revision "
             "and corrects the line or marks the citation not found, so cite only what you "
             "read and quote it verbatim. Add \"precedent\": true to the entry for the "
-            "existing line your suggested_change is modeled on.\n\n"
+            "existing line your suggested_change is modeled on; replacement code with no "
+            "precedent that checks out is shown to the reader as unchecked.\n\n"
             "reproduction, when the defect can be shown by hand, is the shortest recipe: "
             "the exact command or input and the output that proves it, in one or two "
             "lines. You cannot run anything, so never write that you ran, executed, "
@@ -1344,7 +1346,9 @@ class PrReviewOrchestrator:
                 withhold_unanchored=profile.reporting.withhold_unanchored,
                 withhold_unsupported=profile.reporting.withhold_unsupported,
             )
-            return profile.reporting.apply(sanitize_result(validated, link_hosts))
+            return profile.reporting.apply(
+                sanitize_result(label_unbacked_suggestions(validated), link_hosts)
+            )
 
         def boost_for(unit: ReviewUnit | None) -> int:
             return boost_calls if unit is not None and unit.label in boosted_units else 0

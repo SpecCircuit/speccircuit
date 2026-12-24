@@ -27,6 +27,8 @@ which takes a verified backup first; rollback is restoring that backup (see the
   line, and mark that line as a `precedent` citation, which the run page points out. For
   a form the repository does not use yet, it is asked to look for a rule on it in the
   lint and formatter configuration.
+- A suggested change that quotes code and cites no precedent found in the reviewed
+  revision is reported with a note under "Not verified".
 - `speccircuit-eval label --fix correct|wrong` records whether an accepted finding's
   suggested change works as written, and `score` reports a correct-fix rate with its
   coverage.
